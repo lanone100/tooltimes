@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>欣泛亞設備保養提醒工具 v6</title>
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-dark: #1558b0;
+      --secondary: #4285f4;
+      --accent: #fbbc05;
+      --danger: #ea4335;
+      --danger-dark: #b71c1c;
+      --success: #34a853;
+      --success-dark: #1e7e34;
+      --warning: #f59e0b;
+      --light: #f8faff;
+      --gray-100: #f1f3f4;
+      --gray-200: #e8eaed;
+      --gray-400: #bdc1c6;
+      --gray-600: #80868b;
+      --gray-800: #3c4043;
+      --white: #fff;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Microsoft JhengHei', 'PingFang TC', Arial, sans-serif;
+      background: #eef2fb;
+      color: var(--gray-800);
+      min-height: 100vh;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, #1558b0 100%);
+      color: var(--white);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-md);
+    }
+    header h1 { font-size: clamp(1rem, 4vw, 1.4rem); font-weight: 700; }
+    header p { font-size: 0.78rem; opacity: 0.85; margin-top: 3px; }
+
+    /* ===== LAYOUT ===== */
+    .app-wrap { max-width: 1400px; margin: 0 auto; padding: 16px; }
+
+    /* Desktop: side-by-side; Mobile: stacked */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title .icon { font-size: 1.1rem; }
+
+    /* ===== FORM ===== */
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: var(--light);
+      color: var(--gray-800);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,115,232,0.15);
+      outline: none;
+      background: var(--white);
+    }
+    .form-group textarea { resize: vertical; min-height: 60px; }
+
+    /* Two-column grid inside form */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+
+    /* Section separator */
+    .form-divider {
+      border: none;
+      border-top: 1px dashed var(--gray-200);
+      margin: 14px 0;
+    }
+    .form-section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+
+    /* Maintenance items chips */
+    .item-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid var(--gray-200);
+      background: var(--gray-100);
+      color: var(--gray-600);
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: var(--white);
+      border-color: var(--primary);
+    }
+    .chip:hover:not(.active) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Maintenance items detail rows */
+    #maintItemsContainer .mitem-row {
+      display: grid;
+      grid-template-columns: 1fr 90px 70px 24px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 480px) {
+      #maintItemsContainer .mitem-row {
+        grid-template-columns: 1fr 80px 60px 24px;
+      }
+    }
+    .mitem-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+    .mitem-row input {
+      padding: 7px 8px;
+      font-size: 0.85rem;
+    }
+    .mitem-del {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: var(--white); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: var(--white); }
+    .btn-success:hover { background: var(--success-dark); }
+    .btn-danger { background: var(--danger); color: var(--white); }
+    .btn-danger:hover { background: var(--danger-dark); }
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-outline:hover { background: rgba(26,115,232,0.07); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 6px; }
+    .btn-block { width: 100%; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .btn-row .btn { flex: 1 1 auto; min-width: 0; }
+
+    .tool-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--gray-200);
+    }
+    .tool-row .btn { flex: 1 1 auto; }
+
+    /* ===== FILTER BAR ===== */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .filter-bar input { flex: 1; min-width: 140px; }
+    .filter-bar select { width: 150px; }
+    .filter-bar input,
+    .filter-bar select {
+      padding: 9px 12px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: var(--light);
+      -webkit-appearance: none;
+    }
+    .filter-bar input:focus, .filter-bar select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* ===== SUMMARY BADGES ===== */
+    .summary-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .summary-badge {
+      flex: 1;
+      min-width: 80px;
+      background: var(--gray-100);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .summary-badge .num {
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .summary-badge .lbl { font-size: 0.72rem; color: var(--gray-600); margin-top: 2px; }
+    .badge-alert .num { color: var(--danger); }
+    .badge-warn .num { color: var(--warning); }
+    .badge-ok .num { color: var(--success); }
+    .badge-all .num { color: var(--primary); }
+
+    /* ===== TABLE ===== */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 700px; }
+    thead th {
+      background: var(--gray-100);
+      padding: 10px 10px;
+      text-align: left;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gray-600);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+    }
+    tbody td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: 0.88rem;
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f0f4ff; }
+
+    .status-dot {
+      display: inline-block;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      flex-shrink: 0;
+    }
+    .dot-ok { background: var(--success); }
+    .dot-warn { background: var(--warning); }
+    .dot-alert { background: var(--danger); }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-ok-bg { background: #e6f4ea; color: #1e7e34; }
+    .badge-warn-bg { background: #fff8e1; color: #d97706; }
+    .badge-alert-bg { background: #fce8e6; color: #c62828; }
+
+    .days-ok { color: var(--success); font-weight: 600; }
+    .days-warn { color: var(--warning); font-weight: 700; }
+    .days-alert { color: var(--danger); font-weight: 700; }
+
+    .action-btns { display: flex; gap: 5px; flex-wrap: nowrap; }
+
+    /* Expand row for maintenance items detail */
+    .detail-row td {
+      padding: 0;
+      border-bottom: 2px solid var(--primary);
+    }
+    .detail-inner {
+      padding: 12px 14px;
+      background: #f0f4ff;
+      border-radius: 0 0 8px 8px;
+    }
+    .detail-inner h4 {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    .detail-items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 8px;
+    }
+    .detail-item-card {
+      background: var(--white);
+      border-radius: 8px;
+      padding: 8px 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .detail-item-card .item-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gray-600);
+    }
+    .detail-item-card .item-val {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gray-800);
+      margin-top: 2px;
+    }
+    .detail-item-card .item-cycle {
+      font-size: 0.74rem;
+      color: var(--gray-600);
+      margin-top: 1px;
+    }
+
+    /* ===== MOBILE CARD VIEW ===== */
+    .mobile-cards { display: none; }
+    .eq-card {
+      background: var(--white);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+      border-left: 4px solid var(--gray-200);
+    }
+    .eq-card.status-alert { border-left-color: var(--danger); }
+    .eq-card.status-warn { border-left-color: var(--warning); }
+    .eq-card.status-ok { border-left-color: var(--success); }
+    .eq-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .eq-card-name { font-size: 1rem; font-weight: 700; }
+    .eq-card-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 10px;
+      font-size: 0.82rem;
+      color: var(--gray-600);
+      margin-bottom: 10px;
+    }
+    .eq-card-body span { color: var(--gray-800); font-weight: 600; }
+    .eq-card-footer { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    @media (max-width: 640px) {
+      .desktop-table-wrap { display: none; }
+      .mobile-cards { display: block; }
+    }
+
+    /* ===== TOAST ===== */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--gray-800);
+      color: var(--white);
+      padding: 10px 20px;
+      border-radius: 24px;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.3s ease;
+      z-index: 9999;
+      pointer-events: none;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--gray-400);
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 10px; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 24px;
+      max-width: 480px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+    }
+    .modal-box h3 { font-size: 1.1rem; margin-bottom: 16px; color: var(--primary); }
+    .modal-footer { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+
+    /* ===== TYPE DROPDOWN ===== */
+    #typeDropdown {
+      position: absolute;
+      background: #fff;
+      border: 1.5px solid var(--primary);
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      z-index: 9999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    #typeDropdown .type-option {
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--gray-800);
+      border-bottom: 1px solid var(--gray-100);
+    }
+    #typeDropdown .type-option:last-child { border-bottom: none; }
+    #typeDropdown .type-option:hover { background: #eef2ff; }
+    #typeDropdown .type-option.add-new { color: var(--primary); font-weight: 700; background: #f0f4ff; }
+    /* Ensure parent doesn't clip the dropdown */
+    .form-group { overflow: visible !important; }
+    .form-section { overflow: visible !important; }
+    .card { overflow: visible !important; }
+
+    /* ===== PRINT ===== */
+    @media print {
+      header { background: white !important; color: black !important; position: static; box-shadow: none; }
+      .form-section, .tool-row, .action-btns, .filter-bar, .btn-row { display: none !important; }
+      .main-grid { grid-template-columns: 1fr; }
+      .mobile-cards { display: none !important; }
+      .desktop-table-wrap { display: block !important; }
+      body, .app-wrap, .card { background: white; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🔧 欣泛亞設備保養提醒工具</h1>
+  <p>全方位設備保養追蹤 · 響應式介面 · 支援多項保養品項</p>
+</header>
+
+<div class="app-wrap">
+  <div class="main-grid">
+
+    <!-- ===== LEFT: FORM PANEL ===== -->
+    <div class="card form-section">
+      <div class="card-title"><span class="icon">📋</span> 新增 / 編輯設備</div>
+      <form id="equipmentForm">
+        <input type="hidden" id="equipmentId">
+
+        <div class="form-group">
+          <label>設備名稱 *</label>
+          <input type="text" id="equipmentName" placeholder="例：壓縮機 A-01" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" style="position:relative;overflow:visible;">
+            <label>設備類型（可自訂）</label>
+            <input type="text" id="equipmentType" placeholder="輸入或選擇類型…" autocomplete="off">
+            <div id="typeDropdown" style="display:none;position:absolute;top:calc(100% - 2px);left:0;right:0;background:#fff;border:1.5px solid #1a73e8;border-top:none;border-radius:0 0 8px 8px;z-index:9999;box-shadow:0 6px 16px rgba(0,0,0,0.18);max-height:200px;overflow-y:auto;"></div>
+          </div>
+          <div class="form-group">
+            <label>設備編號</label>
+            <input type="text" id="equipmentCode" placeholder="例：A-01">
+          </div>
+        </div>
+
+        <hr class="form-divider">
+        <div class="form-section-label">⛽ 保養品項設定</div>
+
+        <!-- Preset chips -->
+        <div class="item-chips" id="itemChips">
+          <div class="chip active" data-key="oil" data-label="潤滑油" data-unit="公升">⛽ 潤滑油</div>
+          <div class="chip" data-key="filter" data-label="濾網" data-unit="片">🔲 濾網</div>
+          <div class="chip" data-key="pipe" data-label="管線" data-unit="條">🔩 管線</div>
+          <div class="chip" data-key="belt" data-label="皮帶" data-unit="條">⚙️ 皮帶</div>
+          <div class="chip" data-key="coolant" data-label="冷卻液" data-unit="公升">🌡️ 冷卻液</div>
+          <div class="chip" data-key="grease" data-label="黃油/潤滑脂" data-unit="公克">🟡 黃油</div>
+          <div class="chip" data-key="seal" data-label="密封墊/油封" data-unit="個">🔶 密封墊</div>
+          <div class="chip" data-key="spark" data-label="火星塞" data-unit="個">✨ 火星塞</div>
+          <div class="chip add-chip" id="addCustomChip">＋ 自訂</div>
+        </div>
+
+        <!-- Dynamic item rows -->
+        <div id="maintItemsContainer"></div>
+
+        <hr class="form-divider">
+        <div class="form-section-label">📅 保養週期</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>上次保養日期 *</label>
+            <input type="date" id="lastMaintenance" required>
+          </div>
+          <div class="form-group">
+            <label>保養週期（天）*</label>
+            <input type="number" id="maintenanceCycle" min="1" value="90" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>提前提醒（天）</label>
+            <input type="number" id="reminderDays" min="1" value="14">
+          </div>
+          <div class="form-group">
+            <label>保養負責人</label>
+            <input type="text" id="maintOwner" placeholder="姓名">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>備註</label>
+          <textarea id="notes" placeholder="保養注意事項…"></textarea>
+        </div>
+
+        <hr class="form-divider">
+        <div class="form-section-label">🔔 通知設定</div>
+        <div class="form-group">
+          <label>通知郵件（逗號分隔）</label>
+          <input type="text" id="notifyEmails" placeholder="user@example.com">
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn btn-success" id="saveBtn">💾 儲存設備</button>
+          <button type="button" class="btn btn-outline" id="resetBtn">🗑️ 清除</button>
+        </div>
+      </form>
+
+      <div class="tool-row">
+        <button class="btn btn-outline btn-sm" id="printBtn">🖨️ 列印</button>
+        <button class="btn btn-outline btn-sm" id="exportBtn">📤 匯出</button>
+        <button class="btn btn-outline btn-sm" id="importBtn">📥 匯入</button>
+        <button class="btn btn-outline btn-sm" id="addToCalendarBtn">📆 日曆</button>
+      </div>
+    </div>
+
+    <!-- ===== RIGHT: LIST PANEL ===== -->
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span> 設備保養清單</div>
+
+      <!-- Summary badges -->
+      <div class="summary-row" id="summaryRow">
+        <div class="summary-badge badge-all"><div class="num" id="cntAll">0</div><div class="lbl">全部</div></div>
+        <div class="summary-badge badge-alert"><div class="num" id="cntAlert">0</div><div class="lbl">逾期</div></div>
+        <div class="summary-badge badge-warn"><div class="num" id="cntWarn">0</div><div class="lbl">即將到期</div></div>
+        <div class="summary-badge badge-ok"><div class="num" id="cntOk">0</div><div class="lbl">正常</div></div>
+      </div>
+
+      <!-- Filter bar -->
+      <div class="filter-bar">
+        <input type="text" id="searchEquipment" placeholder="🔍 搜尋設備名稱…">
+        <select id="filterStatus">
+          <option value="all">所有狀態</option>
+          <option value="alert">逾期</option>
+          <option value="warning">即將到期</option>
+          <option value="normal">正常</option>
+        </select>
+        <select id="filterType">
+          <option value="all">所有類型</option>
+        </select>
+      </div>
+
+      <!-- Desktop table -->
+      <div class="desktop-table-wrap table-wrap">
+        <table id="equipmentTable">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="checkAll" title="全選"></th>
+              <th>設備名稱</th>
+              <th>類型</th>
+              <th>保養品項</th>
+              <th>上次保養</th>
+              <th>下次保養</th>
+              <th>剩餘天數</th>
+              <th>狀態</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="equipmentList"></tbody>
+        </table>
+      </div>
+
+      <!-- Mobile cards -->
+      <div class="mobile-cards" id="mobileCards"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Custom item modal -->
+<div class="modal-overlay" id="customItemModal">
+  <div class="modal-box">
+    <h3>➕ 新增自訂保養品項</h3>
+    <div class="form-group">
+      <label>品項名稱</label>
+      <input type="text" id="customItemName" placeholder="例：軸承">
+    </div>
+    <div class="form-group">
+      <label>單位</label>
+      <input type="text" id="customItemUnit" placeholder="例：個">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="cancelCustomItem">取消</button>
+      <button class="btn btn-success" id="confirmCustomItem">新增</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =================== STATE ===================
+let equipments = JSON.parse(localStorage.getItem('equipments_v6') || '[]');
+let activeItems = { oil: { label:'潤滑油', unit:'公升' } }; // default
+
+// =================== DOM REFS ===================
+const equipmentForm = document.getElementById('equipmentForm');
+const saveBtn = document.getElementById('saveBtn');
+const resetBtn = document.getElementById('resetBtn');
+const equipmentList = document.getElementById('equipmentList');
+const mobileCards = document.getElementById('mobileCards');
+const searchEquipment = document.getElementById('searchEquipment');
+const filterStatus = document.getElementById('filterStatus');
+const filterType = document.getElementById('filterType');
+const checkAll = document.getElementById('checkAll');
+
+// Chip presets
+const chipDefs = {
+  oil:    { label:'潤滑油',    unit:'公升' },
+  filter: { label:'濾網',      unit:'片'   },
+  pipe:   { label:'管線',      unit:'條'   },
+  belt:   { label:'皮帶',      unit:'條'   },
+  coolant:{ label:'冷卻液',    unit:'公升' },
+  grease: { label:'黃油/潤滑脂',unit:'公克'},
+  seal:   { label:'密封墊/油封',unit:'個'  },
+  spark:  { label:'火星塞',    unit:'個'   },
+};
+
+// =================== CHIP LOGIC ===================
+document.getElementById('itemChips').addEventListener('click', function(e) {
+  const chip = e.target.closest('.chip');
+  if (!chip || chip.id === 'addCustomChip') return;
+  chip.classList.toggle('active');
+  const key = chip.dataset.key;
+  if (chip.classList.contains('active')) {
+    activeItems[key] = { label: chip.dataset.label, unit: chip.dataset.unit };
+  } else {
+    delete activeItems[key];
+  }
+  renderItemRows();
+});
+
+document.getElementById('addCustomChip').addEventListener('click', () => {
+  document.getElementById('customItemModal').classList.add('open');
+  document.getElementById('customItemName').focus();
+});
+document.getElementById('cancelCustomItem').addEventListener('click', () => {
+  document.getElementById('customItemModal').classList.remove('open');
+});
+document.getElementById('confirmCustomItem').addEventListener('click', () => {
+  const name = document.getElementById('customItemName').value.trim();
+  const unit = document.getElementById('customItemUnit').value.trim() || '個';
+  if (!name) return;
+  const key = 'custom_' + Date.now();
+  activeItems[key] = { label: name, unit: unit };
+  // Add a chip
+  const chipContainer = document.getElementById('itemChips');
+  const addBtn = document.getElementById('addCustomChip');
+  const newChip = document.createElement('div');
+  newChip.className = 'chip active';
+  newChip.dataset.key = key;
+  newChip.dataset.label = name;
+  newChip.dataset.unit = unit;
+  newChip.textContent = '🔧 ' + name;
+  chipContainer.insertBefore(newChip, addBtn);
+  renderItemRows();
+  document.getElementById('customItemModal').classList.remove('open');
+  document.getElementById('customItemName').value = '';
+  document.getElementById('customItemUnit').value = '';
+});
+
+function renderItemRows() {
+  const container = document.getElementById('maintItemsContainer');
+  container.innerHTML = '';
+  if (Object.keys(activeItems).length === 0) return;
+  const headerRow = document.createElement('div');
+  headerRow.style.cssText = 'display:grid;grid-template-columns:1fr 90px 70px 24px;gap:6px;margin-bottom:4px;';
+  headerRow.innerHTML = `<div style="font-size:0.75rem;color:var(--gray-600);font-weight:700">品項名稱</div><div style="font-size:0.75rem;color:var(--gray-600);font-weight:700">規格/型號</div><div style="font-size:0.75rem;color:var(--gray-600);font-weight:700">用量</div><div></div>`;
+  container.appendChild(headerRow);
+  for (const [key, def] of Object.entries(activeItems)) {
+    const row = document.createElement('div');
+    row.className = 'mitem-row';
+    row.dataset.key = key;
+    row.innerHTML = `
+      <div class="mitem-label">${def.label}</div>
+      <input type="text" class="item-spec" data-key="${key}" placeholder="型號/規格">
+      <input type="text" class="item-qty" data-key="${key}" placeholder="${def.unit}">
+      <button type="button" class="mitem-del" onclick="removeItem('${key}')">✕</button>
+    `;
+    container.appendChild(row);
+  }
+}
+
+window.removeItem = function(key) {
+  delete activeItems[key];
+  // deactivate chip
+  const chip = document.querySelector(`.chip[data-key="${key}"]`);
+  if (chip) chip.classList.remove('active');
+  renderItemRows();
+};
+
+function getItemValues() {
+  const items = {};
+  document.querySelectorAll('#maintItemsContainer .mitem-row').forEach(row => {
+    const key = row.dataset.key;
+    const spec = row.querySelector('.item-spec')?.value || '';
+    const qty = row.querySelector('.item-qty')?.value || '';
+    if (activeItems[key]) {
+      items[key] = { ...activeItems[key], spec, qty };
+    }
+  });
+  return items;
+}
+
+function populateItemRows(savedItems) {
+  // Reset chips
+  document.querySelectorAll('#itemChips .chip:not(.add-chip)').forEach(c => c.classList.remove('active'));
+  // Remove custom chips added previously
+  document.querySelectorAll('#itemChips .chip[data-key^="custom_"]').forEach(c => c.remove());
+  activeItems = {};
+
+  if (!savedItems) { renderItemRows(); return; }
+
+  const chipContainer = document.getElementById('itemChips');
+  const addBtn = document.getElementById('addCustomChip');
+
+  for (const [key, val] of Object.entries(savedItems)) {
+    activeItems[key] = { label: val.label, unit: val.unit };
+    const existingChip = document.querySelector(`.chip[data-key="${key}"]`);
+    if (existingChip) {
+      existingChip.classList.add('active');
+    } else {
+      // custom chip
+      const newChip = document.createElement('div');
+      newChip.className = 'chip active';
+      newChip.dataset.key = key;
+      newChip.dataset.label = val.label;
+      newChip.dataset.unit = val.unit;
+      newChip.textContent = '🔧 ' + val.label;
+      chipContainer.insertBefore(newChip, addBtn);
+    }
+  }
+  renderItemRows();
+
+  // Populate values after render
+  setTimeout(() => {
+    for (const [key, val] of Object.entries(savedItems)) {
+      const specEl = document.querySelector(`.item-spec[data-key="${key}"]`);
+      const qtyEl = document.querySelector(`.item-qty[data-key="${key}"]`);
+      if (specEl) specEl.value = val.spec || '';
+      if (qtyEl) qtyEl.value = val.qty || '';
+    }
+  }, 0);
+}
+
+// =================== FORM SUBMIT ===================
+equipmentForm.addEventListener('submit', function(e) {
+  e.preventDefault();
+  const id = document.getElementById('equipmentId').value || Date.now().toString();
+  const lastMaint = document.getElementById('lastMaintenance').value;
+  const cycle = parseInt(document.getElementById('maintenanceCycle').value);
+
+  const eq = {
+    id,
+    name: document.getElementById('equipmentName').value.trim(),
+    type: document.getElementById('equipmentType').value,
+    code: document.getElementById('equipmentCode').value.trim(),
+    maintItems: getItemValues(),
+    lastMaintenance: lastMaint,
+    maintenanceCycle: cycle,
+    reminderDays: parseInt(document.getElementById('reminderDays').value) || 14,
+    maintOwner: document.getElementById('maintOwner').value.trim(),
+    notes: document.getElementById('notes').value.trim(),
+    notifyEmails: document.getElementById('notifyEmails').value.trim(),
+    nextMaintenance: calcNextDate(lastMaint, cycle)
+  };
+
+  const idx = equipments.findIndex(x => x.id === id);
+  if (idx !== -1) equipments[idx] = eq;
+  else equipments.push(eq);
+
+  saveData();
+  resetFormFn();
+  renderAll();
+  showToast('✅ 設備已儲存');
+  scheduleNotifications();
+});
+
+resetBtn.addEventListener('click', resetFormFn);
+
+function resetFormFn() {
+  document.getElementById('equipmentId').value = '';
+  equipmentForm.reset();
+  document.getElementById('lastMaintenance').valueAsDate = new Date();
+  saveBtn.textContent = '💾 儲存設備';
+  // Reset chips to default oil only
+  populateItemRows({ oil: { label:'潤滑油', unit:'公升', spec:'', qty:'' } });
+}
+
+function editEquipment(id) {
+  const eq = equipments.find(x => x.id === id);
+  if (!eq) return;
+  document.getElementById('equipmentId').value = eq.id;
+  document.getElementById('equipmentName').value = eq.name;
+  document.getElementById('equipmentType').value = eq.type || '';
+  document.getElementById('equipmentCode').value = eq.code || '';
+  document.getElementById('lastMaintenance').value = eq.lastMaintenance;
+  document.getElementById('maintenanceCycle').value = eq.maintenanceCycle;
+  document.getElementById('reminderDays').value = eq.reminderDays;
+  document.getElementById('maintOwner').value = eq.maintOwner || '';
+  document.getElementById('notes').value = eq.notes || '';
+  document.getElementById('notifyEmails').value = eq.notifyEmails || '';
+  saveBtn.textContent = '🔄 更新設備';
+  populateItemRows(eq.maintItems || {});
+  document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+function deleteEquipment(id) {
+  if (!confirm('確定要刪除此設備？')) return;
+  equipments = equipments.filter(x => x.id !== id);
+  saveData();
+  renderAll();
+  showToast('🗑️ 設備已刪除');
+}
+
+function markDone(id) {
+  const eq = equipments.find(x => x.id === id);
+  if (!eq) return;
+  const today = new Date().toISOString().split('T')[0];
+  eq.lastMaintenance = today;
+  eq.nextMaintenance = calcNextDate(today, eq.maintenanceCycle);
+  saveData();
+  renderAll();
+  showToast('✅ 已標記完成保養');
+}
+
+window.editEquipment = editEquipment;
+window.deleteEquipment = deleteEquipment;
+window.markDone = markDone;
+window.toggleDetail = function(id) {
+  const el = document.getElementById('detail-' + id);
+  if (el) el.style.display = el.style.display === 'none' ? '' : 'none';
+};
+
+// =================== RENDER ===================
+function renderAll() {
+  let list = [...equipments];
+  const q = searchEquipment.value.toLowerCase();
+  if (q) list = list.filter(e => e.name.toLowerCase().includes(q) || (e.code||'').toLowerCase().includes(q));
+  const sf = filterStatus.value;
+  if (sf !== 'all') {
+    list = list.filter(e => {
+      const s = getStatus(daysLeft(e.nextMaintenance), e.reminderDays);
+      if (sf === 'alert') return s === 'alert';
+      if (sf === 'warning') return s === 'warning';
+      if (sf === 'normal') return s === 'normal';
+    });
+  }
+  const tf = filterType.value;
+  if (tf !== 'all') list = list.filter(e => e.type === tf);
+
+  list.sort((a,b) => daysLeft(a.nextMaintenance) - daysLeft(b.nextMaintenance));
+
+  // Summary
+  const all = equipments.length;
+  const alerts = equipments.filter(e => getStatus(daysLeft(e.nextMaintenance), e.reminderDays) === 'alert').length;
+  const warns = equipments.filter(e => getStatus(daysLeft(e.nextMaintenance), e.reminderDays) === 'warning').length;
+  document.getElementById('cntAll').textContent = all;
+  document.getElementById('cntAlert').textContent = alerts;
+  document.getElementById('cntWarn').textContent = warns;
+  document.getElementById('cntOk').textContent = all - alerts - warns;
+
+  // Type filter options
+  const types = [...new Set(equipments.map(e => e.type).filter(Boolean))];
+  const curType = filterType.value;
+  filterType.innerHTML = '<option value="all">所有類型</option>' + types.map(t => `<option value="${t}"${t===curType?' selected':''}>${t}</option>`).join('');
+
+  // Desktop table
+  equipmentList.innerHTML = '';
+  if (list.length === 0) {
+    equipmentList.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="icon">📭</div><p>沒有找到符合條件的設備</p></div></td></tr>`;
+  } else {
+    list.forEach(eq => {
+      const days = daysLeft(eq.nextMaintenance);
+      const status = getStatus(days, eq.reminderDays);
+      const { badgeClass, dotClass, statusText, daysClass, daysText } = statusInfo(status, days);
+      const itemSummary = Object.values(eq.maintItems || {}).map(i => i.label).join('、') || '—';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="checkbox" class="row-check" data-id="${eq.id}"></td>
+        <td>
+          <div style="font-weight:700">${eq.name}</div>
+          ${eq.code ? `<div style="font-size:0.75rem;color:var(--gray-600)">${eq.code}</div>` : ''}
+        </td>
+        <td>${eq.type || '—'}</td>
+        <td>
+          <div style="font-size:0.78rem;color:var(--gray-600);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${itemSummary}">${itemSummary}</div>
+          <button type="button" class="btn btn-outline btn-sm" style="margin-top:4px;padding:3px 6px;font-size:0.72rem" onclick="toggleDetail('${eq.id}')">詳細</button>
+        </td>
+        <td>${fmtDate(eq.lastMaintenance)}</td>
+        <td>${fmtDate(eq.nextMaintenance)}</td>
+        <td class="${daysClass}" style="font-weight:700">${daysText}</td>
+        <td><span class="badge-status ${badgeClass}"><span class="status-dot ${dotClass}"></span>${statusText}</span></td>
+        <td>
+          <div class="action-btns">
+            <button class="btn btn-sm btn-success" onclick="markDone('${eq.id}')">✔</button>
+            <button class="btn btn-sm btn-primary" onclick="editEquipment('${eq.id}')">✏️</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteEquipment('${eq.id}')">🗑️</button>
+          </div>
+        </td>
+      `;
+      equipmentList.appendChild(tr);
+
+      // Detail row
+      const detailTr = document.createElement('tr');
+      detailTr.id = 'detail-' + eq.id;
+      detailTr.style.display = 'none';
+      detailTr.className = 'detail-row';
+      const items = eq.maintItems || {};
+      const cardsHtml = Object.values(items).map(it => `
+        <div class="detail-item-card">
+          <div class="item-name">${it.label}</div>
+          <div class="item-val">${it.qty ? it.qty + ' ' + it.unit : '—'}</div>
+          <div class="item-cycle">${it.spec || ''}</div>
+        </div>
+      `).join('');
+      detailTr.innerHTML = `<td colspan="9"><div class="detail-inner">
+        <h4>🔩 保養品項明細</h4>
+        <div class="detail-items-grid">${cardsHtml || '<p style="color:var(--gray-400);font-size:0.82rem">無品項資料</p>'}</div>
+        ${eq.notes ? `<p style="margin-top:8px;font-size:0.8rem;color:var(--gray-600)">📝 ${eq.notes}</p>` : ''}
+        ${eq.maintOwner ? `<p style="margin-top:4px;font-size:0.8rem;color:var(--gray-600)">👤 負責人：${eq.maintOwner}</p>` : ''}
+      </div></td>`;
+      equipmentList.appendChild(detailTr);
+    });
+  }
+
+  // Mobile cards
+  mobileCards.innerHTML = '';
+  if (list.length === 0) {
+    mobileCards.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>沒有找到符合條件的設備</p></div>`;
+  } else {
+    list.forEach(eq => {
+      const days = daysLeft(eq.nextMaintenance);
+      const status = getStatus(days, eq.reminderDays);
+      const { badgeClass, statusText, daysClass, daysText } = statusInfo(status, days);
+      const itemSummary = Object.values(eq.maintItems || {}).map(i => i.label).join('、') || '—';
+      const div = document.createElement('div');
+      div.className = `eq-card status-${status === 'normal' ? 'ok' : status === 'warning' ? 'warn' : 'alert'}`;
+      div.innerHTML = `
+        <div class="eq-card-header">
+          <div>
+            <div class="eq-card-name">${eq.name}${eq.code ? ' <small style="font-weight:400;color:var(--gray-600)">(${eq.code})</small>' : ''}</div>
+            ${eq.type ? `<div style="font-size:0.78rem;color:var(--gray-600)">${eq.type}</div>` : ''}
+          </div>
+          <span class="badge-status ${badgeClass}">${statusText}</span>
+        </div>
+        <div class="eq-card-body">
+          <div>上次保養</div><span>${fmtDate(eq.lastMaintenance)}</span>
+          <div>下次保養</div><span>${fmtDate(eq.nextMaintenance)}</span>
+          <div>剩餘天數</div><span class="${daysClass}">${daysText}</span>
+          <div>保養品項</div><span style="font-size:0.78rem">${itemSummary}</span>
+          ${eq.maintOwner ? `<div>負責人</div><span>${eq.maintOwner}</span>` : ''}
+        </div>
+        <div class="eq-card-footer">
+          <button class="btn btn-sm btn-success" onclick="markDone('${eq.id}')">✔ 完成保養</button>
+          <button class="btn btn-sm btn-primary" onclick="editEquipment('${eq.id}')">✏️ 編輯</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteEquipment('${eq.id}')">🗑️</button>
+        </div>
+      `;
+      mobileCards.appendChild(div);
+    });
+  }
+}
+
+// =================== CHECK ALL ===================
+checkAll.addEventListener('change', function() {
+  document.querySelectorAll('.row-check').forEach(c => c.checked = this.checked);
+});
+
+// =================== HELPERS ===================
+function calcNextDate(lastDate, days) {
+  const d = new Date(lastDate);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split('T')[0];
+}
+function daysLeft(target) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const t = new Date(target); t.setHours(0,0,0,0);
+  return Math.ceil((t - today) / 86400000);
+}
+function getStatus(days, reminder) {
+  if (days <= 0) return 'alert';
+  if (days <= reminder) return 'warning';
+  return 'normal';
+}
+function statusInfo(status, days) {
+  if (status === 'alert') return {
+    badgeClass: 'badge-alert-bg', dotClass: 'dot-alert',
+    statusText: '逾期', daysClass: 'days-alert',
+    daysText: `逾期 ${Math.abs(days)} 天`
+  };
+  if (status === 'warning') return {
+    badgeClass: 'badge-warn-bg', dotClass: 'dot-warn',
+    statusText: '即將到期', daysClass: 'days-warn',
+    daysText: `剩 ${days} 天`
+  };
+  return {
+    badgeClass: 'badge-ok-bg', dotClass: 'dot-ok',
+    statusText: '正常', daysClass: 'days-ok',
+    daysText: `剩 ${days} 天`
+  };
+}
+function fmtDate(str) {
+  if (!str) return '—';
+  return new Date(str).toLocaleDateString('zh-TW');
+}
+function saveData() { localStorage.setItem('equipments_v6', JSON.stringify(equipments)); }
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// =================== FILTERS ===================
+searchEquipment.addEventListener('input', renderAll);
+filterStatus.addEventListener('change', renderAll);
+filterType.addEventListener('change', renderAll);
+
+// =================== TOOLBAR ===================
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(equipments, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `欣泛亞設備保養_${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+});
+document.getElementById('importBtn').addEventListener('click', () => {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json';
+  inp.onchange = e => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (Array.isArray(data)) {
+          if (confirm('取代現有資料？（取消=合併）')) {
+            equipments = data;
+          } else {
+            const ids = equipments.map(x => x.id);
+            data.forEach(x => { if (!ids.includes(x.id)) equipments.push(x); });
+          }
+          saveData(); renderAll();
+          showToast('📥 匯入成功');
+        }
+      } catch(err) { alert('匯入失敗: ' + err.message); }
+    };
+    reader.readAsText(e.target.files[0]);
+  };
+  inp.click();
+});
+document.getElementById('addToCalendarBtn').addEventListener('click', () => {
+  const selected = equipments.filter(eq => {
+    const c = document.querySelector(`.row-check[data-id="${eq.id}"]`);
+    return c && c.checked;
+  });
+  if (!selected.length) { showToast('⚠️ 請先勾選設備'); return; }
+  selected.forEach(eq => {
+    const s = eq.nextMaintenance.replace(/-/g,'');
+    const nd = new Date(eq.nextMaintenance); nd.setDate(nd.getDate()+1);
+    const e2 = nd.toISOString().split('T')[0].replace(/-/g,'');
+    const title = `設備保養：${eq.name}`;
+    const detail = `設備：${eq.name}\n保養品項：${Object.values(eq.maintItems||{}).map(i=>i.label).join('、')}`;
+    window.open(`https://www.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${s}/${e2}&details=${encodeURIComponent(detail)}`, '_blank');
+  });
+});
+
+// =================== NOTIFICATIONS ===================
+function scheduleNotifications() {
+  equipments.forEach(eq => {
+    const days = daysLeft(eq.nextMaintenance);
+    if (days <= eq.reminderDays) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        const msg = days <= 0 ? `${eq.name} 已逾期 ${Math.abs(days)} 天！` : `${eq.name} 將於 ${days} 天後需保養`;
+        new Notification('欣泛亞保養提醒', { body: msg });
+      } else if ('Notification' in window && Notification.permission !== 'denied') {
+        Notification.requestPermission();
+      }
+    }
+  });
+}
+
+// =================== TYPE COMBOBOX ===================
+(function() {
+  const typeInput = document.getElementById('equipmentType');
+  const typeDropdown = document.getElementById('typeDropdown');
+  let dropdownOpen = false;
+
+  // Reposition dropdown below the input element itself
+  function positionDropdown() {
+    const inputRect = typeInput.getBoundingClientRect();
+    const parentRect = typeInput.closest('.form-group').getBoundingClientRect();
+    typeDropdown.style.top = (inputRect.bottom - parentRect.top) + 'px';
+    typeDropdown.style.left = '0';
+    typeDropdown.style.right = '0';
+  }
+
+  function getKnownTypes() {
+    return [...new Set(equipments.map(e => e.type).filter(Boolean))];
+  }
+
+  function buildDropdown(query) {
+    const types = getKnownTypes();
+    const q = (query || '').trim().toLowerCase();
+    const filtered = q ? types.filter(t => t.toLowerCase().includes(q)) : types;
+    typeDropdown.innerHTML = '';
+
+    // Matched existing types
+    filtered.forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'type-option';
+      div.textContent = t;
+      div.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        typeInput.value = t;
+        closeDropdown();
+      });
+      typeDropdown.appendChild(div);
+    });
+
+    // "新增" option when typed value has no exact match
+    const trimmed = (query || '').trim();
+    if (trimmed && !types.some(t => t === trimmed)) {
+      const div = document.createElement('div');
+      div.className = 'type-option add-new';
+      div.textContent = '＋ 直接使用「' + trimmed + '」';
+      div.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        typeInput.value = trimmed;
+        closeDropdown();
+      });
+      typeDropdown.appendChild(div);
+    }
+
+    // Hint when nothing at all
+    if (typeDropdown.children.length === 0) {
+      const div = document.createElement('div');
+      div.className = 'type-option';
+      div.style.color = 'var(--gray-400)';
+      div.style.fontStyle = 'italic';
+      div.textContent = '直接輸入自訂類型名稱';
+      typeDropdown.appendChild(div);
+    }
+  }
+
+  function openDropdown() {
+    positionDropdown();
+    buildDropdown(typeInput.value);
+    typeDropdown.style.display = 'block';
+    dropdownOpen = true;
+  }
+
+  function closeDropdown() {
+    typeDropdown.style.display = 'none';
+    dropdownOpen = false;
+  }
+
+  typeInput.addEventListener('focus', () => openDropdown());
+  typeInput.addEventListener('input', () => {
+    buildDropdown(typeInput.value);
+    typeDropdown.style.display = 'block';
+  });
+  typeInput.addEventListener('blur', () => {
+    // Delay to allow mousedown on dropdown items to fire first
+    setTimeout(() => closeDropdown(), 200);
+  });
+  typeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeDropdown();
+    if (e.key === 'Enter' && dropdownOpen) closeDropdown();
+  });
+
+  // Close on outside click
+  document.addEventListener('mousedown', (e) => {
+    if (!typeInput.contains(e.target) && !typeDropdown.contains(e.target)) {
+      closeDropdown();
+    }
+  });
+})();
+
+// =================== INIT ===================
+document.getElementById('lastMaintenance').valueAsDate = new Date();
+renderItemRows();
+renderAll();
+scheduleNotifications();
+setInterval(scheduleNotifications, 86400000);
+</script>
+</body>
+</html>
