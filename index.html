@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <title>欣泛亞設備保養提醒工具 v6</title>
+  <title>設備保養提醒工具 v6</title>
   <style>
     :root {
       --primary: #1a73e8;
@@ -532,7 +532,7 @@
 <body>
 
 <header>
-  <h1>🔧 欣泛亞設備保養提醒工具</h1>
+  <h1>🔧 設備保養提醒工具</h1>
   <p>全方位設備保養追蹤 · 響應式介面 · 支援多項保養品項</p>
 </header>
 
@@ -1056,7 +1056,7 @@ function renderAll() {
       div.innerHTML = `
         <div class="eq-card-header">
           <div>
-            <div class="eq-card-name">${eq.name}${eq.code ? ' <small style="font-weight:400;color:var(--gray-600)">(${eq.code})</small>' : ''}</div>
+            <div class="eq-card-name">${eq.name}${eq.code ? ' <small style="font-weight:400;color:var(--gray-600)">('+eq.code+')</small>' : ''}</div>
             ${eq.type ? `<div style="font-size:0.78rem;color:var(--gray-600)">${eq.type}</div>` : ''}
           </div>
           <span class="badge-status ${badgeClass}">${statusText}</span>
@@ -1140,7 +1140,7 @@ document.getElementById('exportBtn').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(equipments, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `欣泛亞設備保養_${new Date().toISOString().split('T')[0]}.json`;
+  a.download = `設備保養_${new Date().toISOString().split('T')[0]}.json`;
   a.click();
 });
 document.getElementById('importBtn').addEventListener('click', () => {
@@ -1190,7 +1190,7 @@ function scheduleNotifications() {
     if (days <= eq.reminderDays) {
       if ('Notification' in window && Notification.permission === 'granted') {
         const msg = days <= 0 ? `${eq.name} 已逾期 ${Math.abs(days)} 天！` : `${eq.name} 將於 ${days} 天後需保養`;
-        new Notification('欣泛亞保養提醒', { body: msg });
+        new Notification('設備保養提醒', { body: msg });
       } else if ('Notification' in window && Notification.permission !== 'denied') {
         Notification.requestPermission();
       }
