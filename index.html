@@ -1,1306 +1,1183 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-theme="light" data-accent="blue" data-ui="glass">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <title>設備保養提醒工具 v6</title>
-  <style>
-    :root {
-      --primary: #1a73e8;
-      --primary-dark: #1558b0;
-      --secondary: #4285f4;
-      --accent: #fbbc05;
-      --danger: #ea4335;
-      --danger-dark: #b71c1c;
-      --success: #34a853;
-      --success-dark: #1e7e34;
-      --warning: #f59e0b;
-      --light: #f8faff;
-      --gray-100: #f1f3f4;
-      --gray-200: #e8eaed;
-      --gray-400: #bdc1c6;
-      --gray-600: #80868b;
-      --gray-800: #3c4043;
-      --white: #fff;
-      --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
-      --shadow-md: 0 4px 12px rgba(0,0,0,0.12);
-      --radius: 12px;
-      --radius-sm: 8px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Microsoft JhengHei', 'PingFang TC', Arial, sans-serif;
-      background: #eef2fb;
-      color: var(--gray-800);
-      min-height: 100vh;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>設備保養提醒</title>
+<style>
+/* =========================================================
+   色彩與尺寸變數（Apple 為基底，Material 於下方覆寫）
+   ========================================================= */
+:root{
+  --bg:#f2f2f7; --card:#ffffff; --card2:#f7f7fa; --text:#1c1c1e; --text2:#6e6e73; --text3:#aeaeb2;
+  --sep:rgba(60,60,67,.14); --fill:rgba(118,118,128,.12); --seg-on:#ffffff;
+  --red:#ff3b30; --orange:#ff9500; --amber:#ffb340; --yellow:#ffcc00; --green:#34c759; --teal:#30b0c7; --cyan:#32ade6;
+  --blue:#007aff; --indigo:#5856d6; --purple:#af52de; --pink:#ff2d55;
+  --accent:var(--blue);
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 24px rgba(0,0,0,.06);
+  --r:16px; --r-sm:11px;
+}
+html[data-theme="dark"]{
+  --bg:#000000; --card:#1c1c1e; --card2:#2c2c2e; --text:#f5f5f7; --text2:#98989d; --text3:#636366;
+  --sep:rgba(84,84,88,.55); --fill:rgba(118,118,128,.24); --seg-on:#636366;
+  --red:#ff453a; --orange:#ff9f0a; --amber:#ffb340; --yellow:#ffd60a; --green:#30d158; --teal:#40c8e0; --cyan:#64d2ff;
+  --blue:#0a84ff; --indigo:#5e5ce6; --purple:#bf5af2; --pink:#ff375f;
+  --shadow:0 0 0 .5px rgba(255,255,255,.06);
+}
+html[data-accent="blue"]{--accent:var(--blue)}
+html[data-accent="indigo"]{--accent:var(--indigo)}
+html[data-accent="purple"]{--accent:var(--purple)}
+html[data-accent="pink"]{--accent:var(--pink)}
+html[data-accent="orange"]{--accent:var(--orange)}
+html[data-accent="green"]{--accent:var(--green)}
+html[data-accent="teal"]{--accent:var(--teal)}
 
-    /* ===== HEADER ===== */
-    header {
-      background: linear-gradient(135deg, var(--primary) 0%, #1558b0 100%);
-      color: var(--white);
-      padding: 16px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: var(--shadow-md);
-    }
-    header h1 { font-size: clamp(1rem, 4vw, 1.4rem); font-weight: 700; }
-    header p { font-size: 0.78rem; opacity: 0.85; margin-top: 3px; }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{max-width:100%;overflow-x:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  background:var(--bg); color:var(--text); font-size:16px; line-height:1.45;
+  -webkit-font-smoothing:antialiased; transition:background .3s,color .3s;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
 
-    /* ===== LAYOUT ===== */
-    .app-wrap { max-width: 1400px; margin: 0 auto; padding: 16px; }
+/* ===== 頂部列 ===== */
+.nav{
+  position:sticky; top:0; z-index:50;
+  padding:calc(env(safe-area-inset-top) + 10px) 18px 12px;
+  background:color-mix(in srgb,var(--bg) 75%,transparent);
+  backdrop-filter:saturate(180%) blur(20px); -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:.5px solid var(--sep);
+}
+.nav-in{max-width:1600px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.nav-sub{font-size:13px;font-weight:600;color:var(--text2);letter-spacing:.02em}
+.nav h1{font-size:clamp(24px,6vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.15;
+  background:linear-gradient(90deg,var(--text) 0%,var(--text) 55%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav-acts{display:flex;gap:8px;flex-shrink:0}
+.icon-btn{width:42px;height:42px;border-radius:50%;border:0;background:var(--fill);font-size:19px;display:grid;place-items:center;flex-shrink:0;transition:transform .15s;position:relative;overflow:hidden}
+.icon-btn:active{transform:scale(.9)}
 
-    /* Desktop: side-by-side; Mobile: stacked */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 16px;
-      align-items: start;
-    }
-    @media (max-width: 900px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
+/* ===== 版面：手機直式 = 分頁 ===== */
+.wrap{max-width:1600px;margin:0 auto;padding:16px 14px calc(100px + env(safe-area-inset-bottom))}
+.side{display:contents}
+.panel{display:none;animation:fade .25s ease;min-width:0}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-    /* ===== CARD ===== */
-    .card {
-      background: var(--white);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow-sm);
-    }
-    .card-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 16px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid var(--gray-100);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .card-title .icon { font-size: 1.1rem; }
+/* ===== 版面：電腦 / 平板橫放 / 手機橫放 = 橫式並排（各欄獨立捲動） ===== */
+@media (min-width:980px), (orientation:landscape) and (min-width:700px){
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+  .nav{position:relative;flex-shrink:0}
+  .wrap{flex:1;min-height:0;width:100%;padding:14px 16px 0}
+  .grid{display:grid;grid-template-columns:minmax(330px,400px) minmax(0,1fr);gap:18px;height:100%}
+  .side{display:block;overflow-y:auto;min-height:0;padding:2px 4px 28px 2px;scrollbar-width:thin}
+  .panel{display:block!important;animation:none}
+  .panel[data-panel="more"]{margin-top:22px}
+  .panel[data-panel="list"]{overflow-y:auto;min-height:0;padding:2px 4px 28px 2px;scrollbar-width:thin}
+  .tabbar{display:none!important}
+  #toast{bottom:28px!important}
+}
+/* 手機橫放：高度很矮，壓縮頂部列 */
+@media (orientation:landscape) and (max-height:520px){
+  .nav{padding:calc(env(safe-area-inset-top) + 6px) 18px 6px}
+  .nav h1{font-size:20px}.nav-sub{font-size:11.5px}
+  .icon-btn{width:36px;height:36px;font-size:16px}
+  .wrap{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+}
 
-    /* ===== FORM ===== */
-    .form-group { margin-bottom: 12px; }
-    .form-group label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--gray-600);
-      margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--gray-200);
-      border-radius: var(--radius-sm);
-      font-size: 0.95rem;
-      font-family: inherit;
-      background: var(--light);
-      color: var(--gray-800);
-      transition: border-color 0.2s, box-shadow 0.2s;
-      -webkit-appearance: none;
-    }
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(26,115,232,0.15);
-      outline: none;
-      background: var(--white);
-    }
-    .form-group textarea { resize: vertical; min-height: 60px; }
+/* ===== 區塊 / 群組 ===== */
+.sec-title{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:4px 4px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sec-h{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;margin:20px 14px 7px}
+.sec-f{font-size:13px;color:var(--text2);margin:8px 14px 0;line-height:1.55}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.group{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 16px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.row>label{flex-shrink:0;font-size:16px;font-weight:500;min-width:96px;white-space:nowrap}
+.row>label .req{color:var(--red);margin-left:2px}
+.row input,.row select{flex:1;min-width:0;width:100%;border:0;background:transparent;font-size:17px;text-align:right;padding:8px 0;outline:none;color:var(--text)}
+.row input::placeholder,.row textarea::placeholder{color:var(--text3)}
+.row input[type="date"]{-webkit-appearance:none;appearance:none;min-height:34px}
+.row .unit{color:var(--text2);font-size:15px;flex-shrink:0}
+.row.stack{flex-direction:column;align-items:stretch;gap:4px;padding:12px 16px}
+.row textarea{border:0;background:transparent;font-size:16px;resize:vertical;min-height:64px;outline:none;line-height:1.5;width:100%}
+.row:focus-within{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 
-    /* Two-column grid inside form */
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
 
-    /* Section separator */
-    .form-divider {
-      border: none;
-      border-top: 1px dashed var(--gray-200);
-      margin: 14px 0;
-    }
-    .form-section-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--primary);
-      letter-spacing: 0.06em;
-      margin-bottom: 10px;
-    }
+/* ===== 可收合區塊 ===== */
+.fold-all{border:0;background:var(--fill);color:var(--accent);font-size:13.5px;font-weight:700;padding:6px 12px;border-radius:999px}
+.fold{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px}
+.fold summary{list-style:none;display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;user-select:none;min-height:60px}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary:active{background:var(--fill)}
+.f-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;flex-shrink:0;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.f-t{flex:1;min-width:0;font-size:17px;font-weight:700;line-height:1.3}
+.f-t small{display:block;font-size:12.5px;font-weight:500;color:var(--text2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{font-size:24px;line-height:1;color:var(--text3);transition:transform .25s;flex-shrink:0}
+.fold[open] .chev{transform:rotate(90deg);color:var(--accent)}
+.fold-body{border-top:.5px solid var(--sep);animation:fade .25s ease}
+.fold .card,.fold .group{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+[data-ui="glass"] .fold{background:var(--card);border:1px solid var(--gl-border);box-shadow:var(--gl-shadow);
+  backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%)}
+[data-ui="glass"] .fold-all{background:var(--fill);box-shadow:inset 0 0 0 1px var(--gl-border)}
 
-    /* Maintenance items chips */
-    .item-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1.5px solid var(--gray-200);
-      background: var(--gray-100);
-      color: var(--gray-600);
-      transition: all 0.2s;
-      user-select: none;
-    }
-    .chip.active {
-      background: var(--primary);
-      color: var(--white);
-      border-color: var(--primary);
-    }
-    .chip:hover:not(.active) {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
 
-    /* Maintenance items detail rows */
-    #maintItemsContainer .mitem-row {
-      display: grid;
-      grid-template-columns: 1fr 90px 70px 24px;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    @media (max-width: 480px) {
-      #maintItemsContainer .mitem-row {
-        grid-template-columns: 1fr 80px 60px 24px;
-      }
-    }
-    .mitem-label {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--gray-800);
-    }
-    .mitem-row input {
-      padding: 7px 8px;
-      font-size: 0.85rem;
-    }
-    .mitem-del {
-      background: none;
-      border: none;
-      color: var(--danger);
-      font-size: 1.1rem;
-      cursor: pointer;
-      padding: 0;
-      line-height: 1;
-    }
+/* ===== 小日曆 ===== */
+.date-btn{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:10px;border:0;background:transparent;font-size:17px;padding:6px 0;color:var(--text);font-variant-numeric:tabular-nums;text-align:right}
+.date-btn .dv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.date-btn.empty .dv{color:var(--text3)}
+.date-btn .di{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex-shrink:0;
+  background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent);transition:all .2s}
+.date-btn.open .di{background:var(--accent);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 45%,transparent)}
+@media (max-width:400px){.date-btn .wk{display:none}.date-btn{font-size:16.5px;gap:8px}.date-btn .di{width:34px;height:34px}}
+.cal{padding:6px 12px 14px;border-top:.5px solid var(--sep);animation:fade .2s ease}
+.cal+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.cal-h{display:flex;align-items:center;gap:4px;margin:4px 0 6px}
+.cal-h b{flex:1;text-align:center;font-size:16.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.cal-h button{width:36px;height:36px;border-radius:50%;border:0;background:var(--fill);color:var(--accent);font-size:17px;font-weight:800;flex-shrink:0}
+.cal-w,.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.cal-w span{font-size:12px;color:var(--text2);font-weight:700;padding:4px 0}
+.cal-w span:first-child{color:var(--red)} .cal-w span:last-child{color:var(--accent)}
+.cd{height:40px;border:0;background:transparent;border-radius:12px;font-size:15.5px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;transition:background .15s,transform .1s}
+.cd:hover{background:var(--fill)}
+.cd:active{transform:scale(.9)}
+.cd.sun{color:var(--red)} .cd.sat{color:var(--accent)}
+.cd.out{opacity:.35}
+.cd.future{opacity:.45}
+.cd.today{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent);font-weight:800}
+.cd.sel{background:var(--accent);color:#fff;opacity:1;box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 40%,transparent)}
+.cal-q{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.cal-q .pill{padding:7px 12px;font-size:13.5px}
 
-    /* ===== BUTTONS ===== */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 16px;
-      border: none;
-      border-radius: var(--radius-sm);
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      font-family: inherit;
-      white-space: nowrap;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn-primary { background: var(--primary); color: var(--white); }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-success { background: var(--success); color: var(--white); }
-    .btn-success:hover { background: var(--success-dark); }
-    .btn-danger { background: var(--danger); color: var(--white); }
-    .btn-danger:hover { background: var(--danger-dark); }
-    .btn-outline {
-      background: transparent;
-      color: var(--primary);
-      border: 1.5px solid var(--primary);
-    }
-    .btn-outline:hover { background: rgba(26,115,232,0.07); }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 6px; }
-    .btn-block { width: 100%; }
+/* ===== 膠囊按鈕 / 標籤 ===== */
+.pills{display:flex;gap:7px;overflow-x:auto;padding:9px 14px 2px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pills .lbl{font-size:13px;color:var(--text2);align-self:center;flex-shrink:0}
+.pill{flex-shrink:0;border:0;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;position:relative;overflow:hidden;
+  background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent);transition:transform .12s,background .2s}
+.pill:active{transform:scale(.94)}
+.pill.ghost{background:var(--fill);color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 14px}
+.chip{border:0;border-radius:999px;padding:8px 13px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;position:relative;overflow:hidden;
+  background:var(--fill);color:var(--text);transition:transform .12s,background .2s}
+.chip:active{transform:scale(.94)}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
+.chip.on{background:var(--accent);color:#fff}
 
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-    .btn-row .btn { flex: 1 1 auto; min-width: 0; }
+/* ===== 表單內的保養品項 ===== */
+.items{padding:0 12px 12px;display:grid;gap:10px}
+.item{background:var(--card2);border-radius:var(--r-sm);padding:10px 12px;border:.5px solid var(--sep)}
+.item-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.item-top .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.item-name{flex:1;min-width:0;border:0;background:transparent;font-size:17px;font-weight:700;outline:none}
+.del{width:32px;height:32px;border-radius:50%;border:0;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);font-size:14px;font-weight:700;flex-shrink:0}
+.item-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.item-grid label{display:flex;flex-direction:column;gap:3px;min-width:0}
+.item-grid span{font-size:12px;color:var(--text2);font-weight:600;white-space:nowrap}
+.item-grid input{width:100%;min-width:0;border:0;border-radius:9px;background:var(--card);padding:9px 10px;font-size:16px;outline:none;box-shadow:inset 0 0 0 .5px var(--sep)}
+.item-grid input:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+.empty-mini{color:var(--text3);font-size:14px;text-align:center;padding:14px 8px}
+.add-custom{display:flex;gap:8px;padding:0 12px 12px}
+.add-custom input{flex:1;min-width:0;border:0;border-radius:10px;background:var(--fill);padding:10px 12px;font-size:16px;outline:none}
+.add-custom .btn{padding:10px 16px;font-size:15px;flex-shrink:0}
 
-    .tool-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px dashed var(--gray-200);
-    }
-    .tool-row .btn { flex: 1 1 auto; }
+/* ===== 即時試算卡 ===== */
+.preview{margin-top:14px;border-radius:var(--r);padding:16px;color:#fff;
+  background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--purple)));box-shadow:0 10px 30px color-mix(in srgb,var(--accent) 30%,transparent)}
+.preview .p-l{font-size:13px;opacity:.88;font-weight:600}
+.preview .p-big{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-top:2px}
+.preview .p-f{font-size:13.5px;opacity:.95;margin-top:6px;line-height:1.6;font-variant-numeric:tabular-nums;white-space:pre-line}
 
-    /* ===== FILTER BAR ===== */
-    .filter-bar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-    .filter-bar input { flex: 1; min-width: 140px; }
-    .filter-bar select { width: 150px; }
-    .filter-bar input,
-    .filter-bar select {
-      padding: 9px 12px;
-      border: 1.5px solid var(--gray-200);
-      border-radius: var(--radius-sm);
-      font-size: 0.9rem;
-      font-family: inherit;
-      background: var(--light);
-      -webkit-appearance: none;
-    }
-    .filter-bar input:focus, .filter-bar select:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
+/* ===== 按鈕 ===== */
+.btn{border:0;border-radius:13px;padding:14px 16px;font-size:17px;font-weight:600;transition:transform .12s,opacity .2s,box-shadow .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden;min-width:0}
+.btn:active{transform:scale(.97)}
+.btn-pri{background:var(--accent);color:#fff}
+.btn-sec{background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent)}
+.btn-gray{background:var(--fill);color:var(--text)}
+.btn-row{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:16px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.quick .btn{font-size:15px;padding:11px 10px}
+.quick select{border:0;border-radius:13px;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent);font-weight:600;font-size:15px;padding:11px 10px;text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none;outline:none;width:100%;min-width:0;cursor:pointer}
+.edit-flag{font-size:13px;font-weight:700;color:#fff;background:var(--orange);border-radius:999px;padding:4px 10px}
 
-    /* ===== SUMMARY BADGES ===== */
-    .summary-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .summary-badge {
-      flex: 1;
-      min-width: 80px;
-      background: var(--gray-100);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      text-align: center;
-    }
-    .summary-badge .num {
-      font-size: 1.5rem;
-      font-weight: 700;
-      line-height: 1;
-    }
-    .summary-badge .lbl { font-size: 0.72rem; color: var(--gray-600); margin-top: 2px; }
-    .badge-alert .num { color: var(--danger); }
-    .badge-warn .num { color: var(--warning); }
-    .badge-ok .num { color: var(--success); }
-    .badge-all .num { color: var(--primary); }
+/* ===== 統計卡 ===== */
+.panel[data-panel="list"]{container-type:inline-size;container-name:list}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{border:0;border-radius:var(--r);padding:14px 14px 12px;color:#fff;text-align:left;position:relative;overflow:hidden;transition:transform .15s,box-shadow .2s;min-width:0}
+.stat:active{transform:scale(.97)}
+.stat::after{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.16);pointer-events:none}
+.stat .n{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.stat .l{font-size:13.5px;font-weight:600;opacity:.95;margin-top:6px;white-space:nowrap}
+.s-all{background:linear-gradient(135deg,var(--indigo),var(--blue))}
+.s-over{background:linear-gradient(135deg,var(--red),var(--pink))}
+.s-soon{background:linear-gradient(135deg,#f57c00,var(--orange))}
+.s-ok{background:linear-gradient(135deg,#1f9d55,var(--teal))}
+.s-all.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--indigo)}
+.s-over.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--red)}
+.s-soon.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--orange)}
+.s-ok.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--green)}
 
-    /* ===== TABLE ===== */
-    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; min-width: 700px; }
-    thead th {
-      background: var(--gray-100);
-      padding: 10px 10px;
-      text-align: left;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--gray-600);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-      position: sticky;
-      top: 0;
-    }
-    tbody td {
-      padding: 11px 10px;
-      border-bottom: 1px solid var(--gray-100);
-      font-size: 0.88rem;
-      vertical-align: middle;
-    }
-    tbody tr:last-child td { border-bottom: none; }
-    tbody tr:hover { background: #f0f4ff; }
+.banner{display:none;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--r-sm);margin-bottom:12px;font-weight:600;font-size:15px;
+  background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
+.banner.show{display:flex}
+.search{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:11px;padding:0 12px;margin-bottom:12px}
+.search input{flex:1;border:0;background:transparent;padding:11px 0;font-size:17px;outline:none;min-width:0}
+.search span{color:var(--text2)}
 
-    .status-dot {
-      display: inline-block;
-      width: 10px; height: 10px;
-      border-radius: 50%;
-      margin-right: 5px;
-      flex-shrink: 0;
-    }
-    .dot-ok { background: var(--success); }
-    .dot-warn { background: var(--warning); }
-    .dot-alert { background: var(--danger); }
+/* ===== 表格（寬） ===== */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:800px}
+thead th{font-size:12.5px;font-weight:600;color:var(--text2);text-align:left;padding:12px;background:var(--card2);white-space:nowrap;letter-spacing:.02em;position:sticky;top:0;z-index:1}
+tbody td{padding:12px;border-top:.5px solid var(--sep);font-size:15px;vertical-align:middle;white-space:nowrap}
+tbody tr.main td:first-child{white-space:normal;min-width:150px}
+tbody tr.main td:nth-child(2){white-space:normal;min-width:120px}
+tr.detail td,tbody td .empty{white-space:normal}
+tbody tr.main:hover td{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+td .nm{font-weight:700;font-size:16px;cursor:pointer}
+td .nm:hover{color:var(--accent)}
+.sub{font-size:12.5px;color:var(--text2);margin-top:2px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--fill);margin:1px 3px 1px 0;white-space:nowrap}
+.days{font-weight:800;font-size:15px;white-space:nowrap}
+.bar{height:6px;border-radius:999px;background:var(--fill);margin-top:6px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .4s}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-over .days,.st-over .badge{color:var(--red)} .st-over .badge{background:color-mix(in srgb,var(--red) 13%,transparent)} .st-over .bar i{background:linear-gradient(90deg,var(--pink),var(--red))}
+.st-soon .days,.st-soon .badge{color:var(--orange)} .st-soon .badge{background:color-mix(in srgb,var(--orange) 15%,transparent)} .st-soon .bar i{background:linear-gradient(90deg,var(--yellow),var(--orange))}
+.st-ok .days,.st-ok .badge{color:var(--green)} .st-ok .badge{background:color-mix(in srgb,var(--green) 14%,transparent)} .st-ok .bar i{background:linear-gradient(90deg,var(--teal),var(--green))}
+.acts{display:flex;gap:6px}
+.a-btn{border:0;border-radius:9px;padding:8px 11px;font-size:13.5px;font-weight:700;white-space:nowrap;position:relative;overflow:hidden}
+.a-done{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green)}
+.a-edit{background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent)}
+.a-del{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
+tr.detail td{background:var(--card2);padding:12px 16px}
+.det-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:6px}
+.det{background:var(--card);border-radius:10px;padding:10px 12px;border:.5px solid var(--sep)}
+.det b{font-size:14.5px}
+.det div{font-size:13px;color:var(--text2);margin-top:2px}
+.det-note{font-size:13.5px;color:var(--text2);margin-top:10px;white-space:pre-line}
 
-    .badge-status {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 8px;
-      border-radius: 12px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    .badge-ok-bg { background: #e6f4ea; color: #1e7e34; }
-    .badge-warn-bg { background: #fff8e1; color: #d97706; }
-    .badge-alert-bg { background: #fce8e6; color: #c62828; }
+/* ===== 卡片（窄） ===== */
+.cards{display:none;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+@container list (max-width:960px){
+  .tbl-wrap{display:none}
+  .cards{display:grid}
+}
+@container list (max-width:500px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards{grid-template-columns:1fr}
+}
+.eq{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 14px 12px 18px;position:relative;overflow:hidden;min-width:0}
+.eq::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px}
+.eq.st-over::before{background:var(--red)} .eq.st-soon::before{background:var(--orange)} .eq.st-ok::before{background:var(--green)}
+.eq-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.eq-h>div:first-child{min-width:0}
+.eq-name{font-size:18px;font-weight:700;line-height:1.3;word-break:break-word}
+.eq-big{text-align:right;flex-shrink:0}
+.eq-big .days{font-size:18px}
+.eq-meta{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14.5px;margin-top:10px}
+.eq-meta dt{color:var(--text2);white-space:nowrap}
+.eq-meta dd{font-weight:600;font-variant-numeric:tabular-nums;min-width:0;word-break:break-word}
+.eq details{margin-top:8px}
+.eq summary{font-size:14px;font-weight:600;color:var(--accent);cursor:pointer;list-style:none;padding:6px 0}
+.eq summary::-webkit-details-marker{display:none}
+.eq summary::after{content:" ▸"}
+.eq details[open] summary::after{content:" ▾"}
+.eq .acts{margin-top:10px}
+.eq .acts .a-btn{flex:1;padding:11px 6px;font-size:14.5px}
 
-    .days-ok { color: var(--success); font-weight: 600; }
-    .days-warn { color: var(--warning); font-weight: 700; }
-    .days-alert { color: var(--danger); font-weight: 700; }
+.empty{text-align:center;padding:44px 16px;color:var(--text2)}
+.empty .e-ic{font-size:44px;margin-bottom:8px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:16px}
+.tools .btn{font-size:14.5px;padding:11px 8px}
 
-    .action-btns { display: flex; gap: 5px; flex-wrap: nowrap; }
+/* ===== 公式表 ===== */
+.f-tbl{width:100%;border-collapse:collapse;font-size:14.5px;min-width:0}
+.f-tbl th,.f-tbl td{padding:11px 14px;border-top:.5px solid var(--sep);text-align:left;vertical-align:top}
+.f-tbl tr:first-child th,.f-tbl tr:first-child td{border-top:0}
+.f-tbl th{white-space:nowrap;font-weight:700;width:1%}
+.f-tbl code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:color-mix(in srgb,var(--accent) 11%,transparent);color:var(--accent);padding:2px 6px;border-radius:6px;line-height:1.9;word-break:break-word}
+.f-tbl .ex{color:var(--text2);font-size:13px;margin-top:3px;overflow-wrap:anywhere}
+.f-tbl td{overflow-wrap:anywhere;white-space:normal}
+.rule{display:flex;align-items:center;gap:8px;margin:3px 0;flex-wrap:wrap}
+.rule .badge{font-size:12px}
+.calc-out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 14px 16px}
+.calc-out>div{background:var(--card2);border-radius:11px;padding:10px 6px;text-align:center;min-width:0}
+.calc-out small{display:block;font-size:12px;color:var(--text2);font-weight:600;margin-bottom:3px}
+.calc-out b{font-size:16px;font-variant-numeric:tabular-nums}
 
-    /* Expand row for maintenance items detail */
-    .detail-row td {
-      padding: 0;
-      border-bottom: 2px solid var(--primary);
-    }
-    .detail-inner {
-      padding: 12px 14px;
-      background: #f0f4ff;
-      border-radius: 0 0 8px 8px;
-    }
-    .detail-inner h4 {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 10px;
-    }
-    .detail-items-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 8px;
-    }
-    .detail-item-card {
-      background: var(--white);
-      border-radius: 8px;
-      padding: 8px 10px;
-      box-shadow: var(--shadow-sm);
-    }
-    .detail-item-card .item-name {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--gray-600);
-    }
-    .detail-item-card .item-val {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--gray-800);
-      margin-top: 2px;
-    }
-    .detail-item-card .item-cycle {
-      font-size: 0.74rem;
-      color: var(--gray-600);
-      margin-top: 1px;
-    }
+/* ===== 設定 ===== */
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;flex:1;max-width:280px;margin-left:auto;overflow:hidden}
+.seg button{flex:1;border:0;background:transparent;padding:8px 6px;border-radius:8px;font-size:14px;font-weight:600;transition:background .2s;white-space:nowrap;position:relative;overflow:hidden}
+.seg button.on{background:var(--seg-on);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.swatches{display:flex;gap:8px;margin-left:auto;flex-wrap:nowrap;justify-content:flex-end;flex-shrink:1;min-width:0}
+.sw{width:28px;height:28px;flex-shrink:0;border-radius:50%;border:0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.sw.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--text)}
+.switch{margin-left:auto;width:51px;height:31px;border-radius:999px;border:0;background:var(--fill);position:relative;transition:background .25s;flex-shrink:0}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .25s}
+.switch.on{background:var(--green)}
+.switch.on::after{transform:translateX(20px)}
 
-    /* ===== MOBILE CARD VIEW ===== */
-    .mobile-cards { display: none; }
-    .eq-card {
-      background: var(--white);
-      border-radius: var(--radius-sm);
-      padding: 14px;
-      margin-bottom: 10px;
-      box-shadow: var(--shadow-sm);
-      border-left: 4px solid var(--gray-200);
-    }
-    .eq-card.status-alert { border-left-color: var(--danger); }
-    .eq-card.status-warn { border-left-color: var(--warning); }
-    .eq-card.status-ok { border-left-color: var(--success); }
-    .eq-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 8px;
-    }
-    .eq-card-name { font-size: 1rem; font-weight: 700; }
-    .eq-card-body {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px 10px;
-      font-size: 0.82rem;
-      color: var(--gray-600);
-      margin-bottom: 10px;
-    }
-    .eq-card-body span { color: var(--gray-800); font-weight: 600; }
-    .eq-card-footer { display: flex; gap: 6px; flex-wrap: wrap; }
+/* ===== 底部分頁列（手機直式） ===== */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:space-around;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-top:.5px solid var(--sep)}
+.tab{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;color:var(--text3);font-size:11.5px;font-weight:600;position:relative}
+.tab .ti{font-size:22px;line-height:1.1;filter:grayscale(1);opacity:.7;transition:all .2s;position:relative}
+.tab.on{color:var(--accent)}
+.tab.on .ti{filter:none;opacity:1;transform:scale(1.08)}
+.tbadge{position:absolute;top:-4px;left:calc(100% - 6px);background:var(--red);color:#fff;font-size:10.5px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:none;align-items:center;justify-content:center;padding:0 5px;filter:none}
 
-    @media (max-width: 640px) {
-      .desktop-table-wrap { display: none; }
-      .mobile-cards { display: block; }
-    }
+/* ===== 提示訊息 ===== */
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:99;
+  background:color-mix(in srgb,var(--text) 90%,transparent);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:15px;font-weight:600;
+  pointer-events:none;transition:all .28s cubic-bezier(.2,.8,.2,1);max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1}
 
-    /* ===== TOAST ===== */
-    #toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(80px);
-      background: var(--gray-800);
-      color: var(--white);
-      padding: 10px 20px;
-      border-radius: 24px;
-      font-size: 0.88rem;
-      box-shadow: var(--shadow-md);
-      transition: transform 0.3s ease;
-      z-index: 9999;
-      pointer-events: none;
-    }
-    #toast.show { transform: translateX(-50%) translateY(0); }
 
-    /* ===== EMPTY STATE ===== */
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--gray-400);
-    }
-    .empty-state .icon { font-size: 3rem; margin-bottom: 10px; }
-    .empty-state p { font-size: 0.9rem; }
+/* =========================================================
+   Glassmorphism 玻璃擬態風格
+   ========================================================= */
+html[data-ui="glass"]{
+  --bg:#e8ebf7;
+  --card:rgba(255,255,255,.52); --card2:rgba(255,255,255,.42);
+  --fill:rgba(255,255,255,.5); --sep:rgba(70,75,110,.14);
+  --text:#191b2a; --text2:#464b63; --text3:#878ca5;
+  --seg-on:rgba(255,255,255,.9);
+  --gl-border:rgba(255,255,255,.7);
+  --gl-shadow:0 8px 32px rgba(40,50,140,.13),inset 0 1px 0 rgba(255,255,255,.6);
+  --shadow:var(--gl-shadow);
+  --r:20px; --r-sm:14px;
+  background:#e8ebf7;
+}
+html[data-ui="glass"][data-theme="dark"]{
+  --bg:#0a0c1a;
+  --card:rgba(28,30,52,.48); --card2:rgba(40,43,70,.42);
+  --fill:rgba(255,255,255,.09); --sep:rgba(255,255,255,.1);
+  --text:#f3f4fb; --text2:#b6bad0; --text3:#7d8199;
+  --seg-on:rgba(255,255,255,.2);
+  --gl-border:rgba(255,255,255,.14);
+  --gl-shadow:0 8px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);
+  background:#0a0c1a;
+}
+[data-ui="glass"] body{background:transparent}
+/* 背景彩色光暈 */
+[data-ui="glass"] body::before{
+  content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(38vmax 38vmax at 12% 12%,color-mix(in srgb,var(--accent) 60%,transparent),transparent 62%),
+    radial-gradient(34vmax 34vmax at 88% 18%,color-mix(in srgb,var(--pink) 45%,transparent),transparent 62%),
+    radial-gradient(36vmax 36vmax at 78% 88%,color-mix(in srgb,var(--teal) 50%,transparent),transparent 62%),
+    radial-gradient(30vmax 30vmax at 18% 90%,color-mix(in srgb,var(--purple) 45%,transparent),transparent 62%),
+    radial-gradient(26vmax 26vmax at 50% 50%,color-mix(in srgb,var(--orange) 22%,transparent),transparent 65%);
+  animation:glassFloat 26s ease-in-out infinite alternate;
+}
+[data-ui="glass"][data-theme="dark"] body::before{opacity:.75}
+@keyframes glassFloat{0%{transform:translate(0,0) scale(1)}50%{transform:translate(2%,-2%) scale(1.05)}100%{transform:translate(-2%,2%) scale(1.02)}}
+@media (prefers-reduced-motion:reduce){[data-ui="glass"] body::before{animation:none}}
 
-    /* ===== MODAL ===== */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.45);
-      z-index: 200;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-overlay.open { display: flex; }
-    .modal-box {
-      background: var(--white);
-      border-radius: var(--radius);
-      padding: 24px;
-      max-width: 480px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      box-shadow: var(--shadow-md);
-    }
-    .modal-box h3 { font-size: 1.1rem; margin-bottom: 16px; color: var(--primary); }
-    .modal-footer { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+/* 玻璃卡片 */
+[data-ui="glass"] .card,[data-ui="glass"] .group,[data-ui="glass"] .eq,[data-ui="glass"] .search,
+[data-ui="glass"] .banner,[data-ui="glass"] .quick select,[data-ui="glass"] .btn-gray,[data-ui="glass"] .btn-sec,[data-ui="glass"] .icon-btn{
+  background:var(--card);
+  backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);
+  border:1px solid var(--gl-border);box-shadow:var(--gl-shadow);
+}
+[data-ui="glass"] .btn-sec,[data-ui="glass"] .quick select{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card))}
+[data-ui="glass"] .banner{color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--card))}
+[data-ui="glass"] .nav{background:color-mix(in srgb,var(--card) 70%,transparent);border-bottom:1px solid var(--gl-border);
+  backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%)}
+[data-ui="glass"] .nav h1{background:linear-gradient(90deg,var(--text),var(--accent) 70%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-ui="glass"] .tabbar{background:var(--card);border-top:1px solid var(--gl-border);
+  backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%)}
+[data-ui="glass"] .item,[data-ui="glass"] .det,[data-ui="glass"] .calc-out>div{background:var(--card2);border:1px solid var(--gl-border)}
+[data-ui="glass"] .item-grid input,[data-ui="glass"] .add-custom input{background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px var(--gl-border)}
+[data-ui="glass"][data-theme="dark"] .item-grid input,[data-ui="glass"][data-theme="dark"] .add-custom input{background:rgba(255,255,255,.07)}
+[data-ui="glass"] .row+.row::before{border-top-color:var(--sep)}
+[data-ui="glass"] thead th{background:color-mix(in srgb,var(--card2) 60%,transparent)}
+[data-ui="glass"] tr.detail td{background:transparent}
+[data-ui="glass"] .chip,[data-ui="glass"] .pill.ghost{background:var(--fill);box-shadow:inset 0 0 0 1px var(--gl-border)}
+[data-ui="glass"] .chip.on{background:color-mix(in srgb,var(--accent) 80%,transparent);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 40%,transparent)}
+[data-ui="glass"] .pill{background:color-mix(in srgb,var(--accent) 16%,var(--fill));box-shadow:inset 0 0 0 1px var(--gl-border)}
+[data-ui="glass"] .btn-pri{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--pink)));
+  box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.35);border:1px solid rgba(255,255,255,.3)}
+[data-ui="glass"] .preview{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 78%,transparent),color-mix(in srgb,var(--purple) 58%,transparent));
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.35);
+  box-shadow:0 10px 32px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
+/* 統計卡：彩色玻璃 */
+[data-ui="glass"] .stat{backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);
+  border:1px solid rgba(255,255,255,.4);box-shadow:0 8px 26px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.4);text-shadow:0 1px 2px rgba(0,0,0,.18)}
+[data-ui="glass"] .s-all{background:linear-gradient(135deg,color-mix(in srgb,var(--indigo) 82%,transparent),color-mix(in srgb,var(--blue) 62%,transparent))}
+[data-ui="glass"] .s-over{background:linear-gradient(135deg,color-mix(in srgb,var(--red) 82%,transparent),color-mix(in srgb,var(--pink) 62%,transparent))}
+[data-ui="glass"] .s-soon{background:linear-gradient(135deg,color-mix(in srgb,#f57c00 85%,transparent),color-mix(in srgb,var(--orange) 62%,transparent))}
+[data-ui="glass"] .s-ok{background:linear-gradient(135deg,color-mix(in srgb,#1f9d55 85%,transparent),color-mix(in srgb,var(--teal) 62%,transparent))}
+[data-ui="glass"] .stat::after{background:rgba(255,255,255,.22)}
+[data-ui="glass"] .seg{background:var(--fill);box-shadow:inset 0 0 0 1px var(--gl-border)}
+[data-ui="glass"] #toast{background:color-mix(in srgb,var(--card) 85%,transparent);color:var(--text);border:1px solid var(--gl-border);
+  backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:var(--gl-shadow)}
+[data-ui="glass"] .tab.on .ti{filter:drop-shadow(0 2px 6px color-mix(in srgb,var(--accent) 50%,transparent))}
+[data-ui="glass"] .switch{background:rgba(120,120,140,.28);box-shadow:inset 0 0 0 1px var(--gl-border)}
+[data-ui="glass"][data-theme="dark"] .switch{background:rgba(255,255,255,.16)}
+[data-ui="glass"] .switch.on{background:linear-gradient(135deg,var(--green),var(--teal))}
+[data-ui="glass"] .row.plain>label{min-width:0}
+@media (max-width:380px){.sw{width:24px;height:24px}.swatches{gap:6px}}
+/* 不支援毛玻璃的舊瀏覽器：改用較不透明的底色，確保看得清楚 */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html[data-ui="glass"]{--card:rgba(255,255,255,.9);--card2:rgba(255,255,255,.8)}
+  html[data-ui="glass"][data-theme="dark"]{--card:rgba(28,30,52,.92);--card2:rgba(40,43,70,.88)}
+}
 
-    /* ===== TYPE DROPDOWN ===== */
-    #typeDropdown {
-      position: absolute;
-      background: #fff;
-      border: 1.5px solid var(--primary);
-      border-top: none;
-      border-radius: 0 0 8px 8px;
-      z-index: 9999;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
-      max-height: 220px;
-      overflow-y: auto;
-    }
-    #typeDropdown .type-option {
-      padding: 10px 14px;
-      font-size: 0.9rem;
-      cursor: pointer;
-      color: var(--gray-800);
-      border-bottom: 1px solid var(--gray-100);
-    }
-    #typeDropdown .type-option:last-child { border-bottom: none; }
-    #typeDropdown .type-option:hover { background: #eef2ff; }
-    #typeDropdown .type-option.add-new { color: var(--primary); font-weight: 700; background: #f0f4ff; }
-    /* Ensure parent doesn't clip the dropdown */
-    .form-group { overflow: visible !important; }
-    .form-section { overflow: visible !important; }
-    .card { overflow: visible !important; }
+/* 手機橫放：統計卡改一排四格、縮小 */
+@media (orientation:landscape) and (max-height:520px){
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}
+  .stat{padding:9px 10px}.stat .n{font-size:22px}.stat .l{margin-top:3px;font-size:12px}
+  .stat::after{width:48px;height:48px;right:-14px;top:-14px}
+  .sec-title{font-size:19px;margin-bottom:8px}
+  .nav{padding:calc(env(safe-area-inset-top) + 6px) 18px 6px}
+  .nav h1{font-size:20px}
+}
 
-    /* ===== PRINT ===== */
-    @media print {
-      header { background: white !important; color: black !important; position: static; box-shadow: none; }
-      .form-section, .tool-row, .action-btns, .filter-bar, .btn-row { display: none !important; }
-      .main-grid { grid-template-columns: 1fr; }
-      .mobile-cards { display: none !important; }
-      .desktop-table-wrap { display: block !important; }
-      body, .app-wrap, .card { background: white; box-shadow: none; padding: 0; }
-    }
-  </style>
+/* ===== 列印 ===== */
+@media print{
+  body::before{display:none!important}
+  html,body{height:auto!important;overflow:visible!important;display:block!important;background:#fff!important;color:#000!important}
+  .nav,.tabbar,.panel[data-panel="form"],.panel[data-panel="more"],.tools,.search,.acts,.banner,#toast,.sec-f{display:none!important}
+  .wrap,.grid,.side{display:block!important;height:auto!important;overflow:visible!important;padding:0}
+  .panel[data-panel="list"]{display:block!important;overflow:visible!important}
+  .tbl-wrap{display:block!important}.cards{display:none!important}
+  table{min-width:0}
+  .card,.group{box-shadow:none;border:1px solid #ccc}
+  .stat{color:#000!important;background:#fff!important;border:1px solid #ccc}
+}
+</style>
 </head>
 <body>
 
-<header>
-  <h1>🔧 設備保養提醒工具</h1>
-  <p>全方位設備保養追蹤 · 響應式介面 · 支援多項保養品項</p>
+<header class="nav">
+  <div class="nav-in">
+    <div>
+      <div class="nav-sub" id="todayLbl"></div>
+      <h1>設備保養提醒</h1>
+    </div>
+    <div class="nav-acts">
+      <button class="icon-btn" id="soundBtn" aria-label="音效開關" title="操作音效">🔊</button>
+      <button class="icon-btn" id="themeBtn" aria-label="切換淺色／深色" title="淺色／深色">🌙</button>
+    </div>
+  </div>
 </header>
 
-<div class="app-wrap">
-  <div class="main-grid">
+<main class="wrap">
+<div class="grid">
+ <div class="side">
 
-    <!-- ===== LEFT: FORM PANEL ===== -->
-    <div class="card form-section">
-      <div class="card-title"><span class="icon">📋</span> 新增 / 編輯設備</div>
-      <form id="equipmentForm">
-        <input type="hidden" id="equipmentId">
+  <!-- ===================== 新增 / 編輯 ===================== -->
+  <section class="panel" data-panel="form" id="formPanel">
+    <div class="sec-title"><span id="formTitle">新增設備</span><span class="edit-flag" id="editFlag" hidden>編輯中</span></div>
 
-        <div class="form-group">
-          <label>設備名稱 *</label>
-          <input type="text" id="equipmentName" placeholder="例：壓縮機 A-01" required>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group" style="position:relative;overflow:visible;">
-            <label>設備類型（可自訂）</label>
-            <input type="text" id="equipmentType" placeholder="輸入或選擇類型…" autocomplete="off">
-            <div id="typeDropdown" style="display:none;position:absolute;top:calc(100% - 2px);left:0;right:0;background:#fff;border:1.5px solid #1a73e8;border-top:none;border-radius:0 0 8px 8px;z-index:9999;box-shadow:0 6px 16px rgba(0,0,0,0.18);max-height:200px;overflow-y:auto;"></div>
-          </div>
-          <div class="form-group">
-            <label>設備編號</label>
-            <input type="text" id="equipmentCode" placeholder="例：A-01">
-          </div>
-        </div>
-
-        <hr class="form-divider">
-        <div class="form-section-label">⛽ 保養品項設定</div>
-
-        <!-- Preset chips -->
-        <div class="item-chips" id="itemChips">
-          <div class="chip active" data-key="oil" data-label="潤滑油" data-unit="公升">⛽ 潤滑油</div>
-          <div class="chip" data-key="filter" data-label="濾網" data-unit="片">🔲 濾網</div>
-          <div class="chip" data-key="pipe" data-label="管線" data-unit="條">🔩 管線</div>
-          <div class="chip" data-key="belt" data-label="皮帶" data-unit="條">⚙️ 皮帶</div>
-          <div class="chip" data-key="coolant" data-label="冷卻液" data-unit="公升">🌡️ 冷卻液</div>
-          <div class="chip" data-key="grease" data-label="黃油/潤滑脂" data-unit="公克">🟡 黃油</div>
-          <div class="chip" data-key="seal" data-label="密封墊/油封" data-unit="個">🔶 密封墊</div>
-          <div class="chip" data-key="spark" data-label="火星塞" data-unit="個">✨ 火星塞</div>
-          <div class="chip add-chip" id="addCustomChip">＋ 自訂</div>
-        </div>
-
-        <!-- Dynamic item rows -->
-        <div id="maintItemsContainer"></div>
-
-        <hr class="form-divider">
-        <div class="form-section-label">📅 保養週期</div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>上次保養日期 *</label>
-            <input type="date" id="lastMaintenance" required>
-          </div>
-          <div class="form-group">
-            <label>保養週期（天）*</label>
-            <input type="number" id="maintenanceCycle" min="1" value="90" required>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>提前提醒（天）</label>
-            <input type="number" id="reminderDays" min="1" value="14">
-          </div>
-          <div class="form-group">
-            <label>保養負責人</label>
-            <input type="text" id="maintOwner" placeholder="姓名">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>備註</label>
-          <textarea id="notes" placeholder="保養注意事項…"></textarea>
-        </div>
-
-        <hr class="form-divider">
-        <div class="form-section-label">🔔 通知設定</div>
-        <div class="form-group">
-          <label>通知郵件（逗號分隔）</label>
-          <input type="text" id="notifyEmails" placeholder="user@example.com">
-        </div>
-
-        <div class="btn-row">
-          <button type="submit" class="btn btn-success" id="saveBtn">💾 儲存設備</button>
-          <button type="button" class="btn btn-outline" id="resetBtn">🗑️ 清除</button>
-        </div>
-      </form>
-
-      <div class="tool-row">
-        <button class="btn btn-outline btn-sm" id="printBtn">🖨️ 列印</button>
-        <button class="btn btn-outline btn-sm" id="exportBtn">📤 匯出</button>
-        <button class="btn btn-outline btn-sm" id="importBtn">📥 匯入</button>
-        <button class="btn btn-outline btn-sm" id="addToCalendarBtn">📆 日曆</button>
-      </div>
+    <div class="quick">
+      <button type="button" class="btn btn-sec" id="applyLast">⚡ 套用上一筆</button>
+      <select id="copyFrom" aria-label="複製自既有設備"><option value="">📋 複製自…</option></select>
     </div>
 
-    <!-- ===== RIGHT: LIST PANEL ===== -->
-    <div class="card">
-      <div class="card-title"><span class="icon">📊</span> 設備保養清單</div>
+    <form id="form" autocomplete="off" novalidate>
+      <div class="sec-h">基本資料</div>
+      <div class="group">
+        <div class="row"><label for="f-name">設備名稱<span class="req">*</span></label><input id="f-name" list="dl-name" placeholder="例：射出機 3 號" enterkeyhint="next"></div>
+        <div class="row"><label for="f-code">設備編號</label><input id="f-code" list="dl-code" placeholder="例：IM-03" enterkeyhint="next"></div>
+        <div class="row"><label for="f-type">設備類型</label><input id="f-type" list="dl-type" placeholder="例：射出成型機" enterkeyhint="next"></div>
+        <div class="row"><label for="f-owner">負責人</label><input id="f-owner" list="dl-owner" placeholder="姓名" enterkeyhint="next"></div>
+      </div>
+      <div class="pills recent" data-k="type" hidden></div>
+      <div class="pills recent" data-k="owner" hidden></div>
 
-      <!-- Summary badges -->
-      <div class="summary-row" id="summaryRow">
-        <div class="summary-badge badge-all"><div class="num" id="cntAll">0</div><div class="lbl">全部</div></div>
-        <div class="summary-badge badge-alert"><div class="num" id="cntAlert">0</div><div class="lbl">逾期</div></div>
-        <div class="summary-badge badge-warn"><div class="num" id="cntWarn">0</div><div class="lbl">即將到期</div></div>
-        <div class="summary-badge badge-ok"><div class="num" id="cntOk">0</div><div class="lbl">正常</div></div>
+      <div class="sec-h">保養週期</div>
+      <div class="group">
+        <div class="row"><label>上次保養日<span class="req">*</span></label><button type="button" class="date-btn empty" data-for="f-last" aria-expanded="false" aria-label="選擇日期"><span class="dv">請選擇日期</span><span class="di"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="8" cy="14" r=".6" fill="currentColor"/><circle cx="12" cy="14" r=".6" fill="currentColor"/><circle cx="16" cy="14" r=".6" fill="currentColor"/><circle cx="8" cy="17.5" r=".6" fill="currentColor"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg></span></button><input type="hidden" id="f-last"></div><div class="cal" data-for="f-last" hidden></div>
+        <div class="row"><label for="f-cycle">保養週期<span class="req">*</span></label><input id="f-cycle" type="number" inputmode="numeric" min="1" placeholder="90" enterkeyhint="next"><span class="unit">天</span></div>
+        <div class="row"><label for="f-remind">提前提醒</label><input id="f-remind" type="number" inputmode="numeric" min="0" placeholder="14" enterkeyhint="next"><span class="unit">天</span></div>
+      </div>
+      <div class="pills" id="cyclePills">
+        <span class="lbl">週期快選</span>
+        <button type="button" class="pill" data-c="7">7 天</button>
+        <button type="button" class="pill" data-c="30">30 天</button>
+        <button type="button" class="pill" data-c="90">90 天</button>
+        <button type="button" class="pill" data-c="180">半年</button>
+        <button type="button" class="pill" data-c="365">1 年</button>
       </div>
 
-      <!-- Filter bar -->
-      <div class="filter-bar">
-        <input type="text" id="searchEquipment" placeholder="🔍 搜尋設備名稱…">
-        <select id="filterStatus">
-          <option value="all">所有狀態</option>
-          <option value="alert">逾期</option>
-          <option value="warning">即將到期</option>
-          <option value="normal">正常</option>
-        </select>
-        <select id="filterType">
-          <option value="all">所有類型</option>
-        </select>
+      <div class="preview" id="preview">
+        <div class="p-l">下次保養日（即時計算）</div>
+        <div class="p-big" id="pvNext">—</div>
+        <div class="p-f" id="pvFormula">請填寫上次保養日與週期</div>
       </div>
 
-      <!-- Desktop table -->
-      <div class="desktop-table-wrap table-wrap">
-        <table id="equipmentTable">
-          <thead>
-            <tr>
-              <th><input type="checkbox" id="checkAll" title="全選"></th>
-              <th>設備名稱</th>
-              <th>類型</th>
-              <th>保養品項</th>
-              <th>上次保養</th>
-              <th>下次保養</th>
-              <th>剩餘天數</th>
-              <th>狀態</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody id="equipmentList"></tbody>
-        </table>
+      <div class="sec-h">保養品項</div>
+      <div class="group">
+        <div class="chips" id="presetChips"></div>
+        <div class="add-custom">
+          <input id="customName" list="dl-itemname" placeholder="自訂品項，例：頂針" enterkeyhint="done" aria-label="自訂品項名稱">
+          <button type="button" class="btn btn-sec" id="addCustom">＋ 加入</button>
+        </div>
+        <div class="items" id="items"></div>
+      </div>
+      <div class="sec-f">💡 品項的規格、用量、週期會自動帶入上次填過的內容。「品項週期」留白就跟設備週期一樣。</div>
+
+      <div class="sec-h">備註</div>
+      <div class="group">
+        <div class="row stack"><textarea id="f-notes" placeholder="保養注意事項…" aria-label="備註"></textarea></div>
       </div>
 
-      <!-- Mobile cards -->
-      <div class="mobile-cards" id="mobileCards"></div>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-pri" id="saveBtn">💾 儲存設備</button>
+        <button type="button" class="btn btn-gray" id="resetBtn">清除</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ===================== 公式 / 設定 ===================== -->
+  <section class="panel" data-panel="more" id="morePanel">
+    <div class="sec-title">公式・設定<button type="button" class="fold-all" id="foldAll">全部展開</button></div>
+
+    <details class="fold" data-k="formula">
+      <summary><span class="f-ic" style="background:linear-gradient(135deg,var(--blue),var(--indigo))">📐</span><span class="f-t">計算公式<small>下次保養日、剩餘天數怎麼算</small></span><span class="chev">›</span></summary>
+      <div class="fold-body"><div class="card"><table class="f-tbl">
+        <tr><th>下次保養日</th><td><code>上次保養日 ＋ 保養週期</code><div class="ex" id="ex1"></div></td></tr>
+        <tr><th>品項到期日</th><td><code>上次保養日 ＋ 品項週期</code><div class="ex">品項沒填週期 → 用設備週期</div></td></tr>
+        <tr><th>設備到期</th><td><code>所有到期日中最早的一天</code><div class="ex">清單「下次保養」下方會註明依哪一項</div></td></tr>
+        <tr><th>剩餘天數</th><td><code>下次保養日 − 今天</code><div class="ex" id="ex2"></div></td></tr>
+        <tr><th>週期進度</th><td><code>(總天數 − 剩餘) ÷ 總天數 × 100%</code><div class="ex">清單裡的彩色進度條</div></td></tr>
+        <tr><th>狀態判斷</th><td>
+          <div class="rule st-over"><span class="badge">逾期</span> 剩餘 ＜ 0</div>
+          <div class="rule st-soon"><span class="badge">即將到期</span> 0 ≤ 剩餘 ≤ 提前提醒</div>
+          <div class="rule st-ok"><span class="badge">正常</span> 剩餘 ＞ 提前提醒</div>
+        </td></tr>
+      </table></div></div>
+    </details>
+
+    <details class="fold" data-k="calc">
+      <summary><span class="f-ic" style="background:linear-gradient(135deg,var(--orange),var(--pink))">🧮</span><span class="f-t">快速試算<small>輸入日期與週期，馬上算出到期日</small></span><span class="chev">›</span></summary>
+      <div class="fold-body"><div class="group">
+      <div class="row"><label>上次保養日</label><button type="button" class="date-btn empty" data-for="c-last" aria-expanded="false" aria-label="選擇日期"><span class="dv">請選擇日期</span><span class="di"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="8" cy="14" r=".6" fill="currentColor"/><circle cx="12" cy="14" r=".6" fill="currentColor"/><circle cx="16" cy="14" r=".6" fill="currentColor"/><circle cx="8" cy="17.5" r=".6" fill="currentColor"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg></span></button><input type="hidden" id="c-last"></div><div class="cal" data-for="c-last" hidden></div>
+      <div class="row"><label for="c-cycle">週期</label><input id="c-cycle" type="number" inputmode="numeric" min="1" value="90"><span class="unit">天</span></div>
+      <div class="row"><label for="c-remind">提前提醒</label><input id="c-remind" type="number" inputmode="numeric" min="0" value="14"><span class="unit">天</span></div>
+      <div class="calc-out" id="calcOut"></div>
+    </div></div>
+    </details>
+
+    <details class="fold" data-k="look">
+      <summary><span class="f-ic" style="background:linear-gradient(135deg,var(--teal),var(--green))">🎨</span><span class="f-t">外觀與操作<small>深淺色、主題色、音效</small></span><span class="chev">›</span></summary>
+      <div class="fold-body"><div class="group">
+      <div class="row plain"><label>顯示模式</label>
+        <div class="seg" id="themeSeg"><button data-t="auto">自動</button><button data-t="light">淺色</button><button data-t="dark">深色</button></div>
+      </div>
+      <div class="row plain"><label>主題色</label><div class="swatches" id="swatches"></div></div>
+      <div class="row plain"><label>操作音效「喀」</label><button class="switch" id="soundSw" role="switch" aria-label="操作音效"></button></div>
+    </div><div class="sec-f" style="margin-bottom:12px">「自動」會跟著手機或電腦的系統設定切換。iPhone 開啟靜音模式時不會發出聲音。</div></div>
+    </details>
+  </section>
+ </div>
+
+  <!-- ===================== 清單 ===================== -->
+  <section class="panel active" data-panel="list" id="listPanel">
+    <div class="sec-title">保養清單</div>
+
+    <div class="stats">
+      <button class="stat s-all on" data-f="all"><div class="n" id="n-all">0</div><div class="l">全部設備</div></button>
+      <button class="stat s-over" data-f="over"><div class="n" id="n-over">0</div><div class="l">已逾期</div></button>
+      <button class="stat s-soon" data-f="soon"><div class="n" id="n-soon">0</div><div class="l">即將到期</div></button>
+      <button class="stat s-ok" data-f="ok"><div class="n" id="n-ok">0</div><div class="l">正常</div></button>
     </div>
-  </div>
+
+    <div class="banner" id="banner">⚠️ <span id="bannerTxt"></span></div>
+    <div class="search"><span>🔍</span><input id="q" type="search" placeholder="搜尋名稱、編號、類型、負責人、品項" aria-label="搜尋"></div>
+
+    <div class="card tbl-wrap">
+      <table>
+        <thead><tr><th>設備</th><th>保養品項</th><th>上次保養</th><th>週期</th><th>下次保養</th><th>剩餘 / 進度</th><th>狀態</th><th>操作</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="cards" id="cards"></div>
+
+    <div class="tools">
+      <button class="btn btn-gray" id="expJson">📤 備份</button>
+      <button class="btn btn-gray" id="impJson">📥 還原</button>
+      <button class="btn btn-gray" id="expCsv">📊 匯出 Excel</button>
+      <button class="btn btn-gray" id="expIcs">📆 行事曆</button>
+      <button class="btn btn-gray" id="printBtn">🖨️ 列印</button>
+    </div>
+    <div class="sec-f">資料只存在這台裝置的瀏覽器裡，換電腦或清除瀏覽紀錄就會不見，請定期按「備份」。</div>
+  </section>
+
 </div>
+</main>
 
-<!-- Toast -->
-<div id="toast"></div>
+<nav class="tabbar">
+  <button class="tab on" data-tab="list"><span class="ti">📋<span class="tbadge" id="tabBadge"></span></span>清單</button>
+  <button class="tab" data-tab="form"><span class="ti">➕</span>新增</button>
+  <button class="tab" data-tab="more"><span class="ti">⚙️</span>公式・設定</button>
+</nav>
 
-<!-- Custom item modal -->
-<div class="modal-overlay" id="customItemModal">
-  <div class="modal-box">
-    <h3>➕ 新增自訂保養品項</h3>
-    <div class="form-group">
-      <label>品項名稱</label>
-      <input type="text" id="customItemName" placeholder="例：軸承">
-    </div>
-    <div class="form-group">
-      <label>單位</label>
-      <input type="text" id="customItemUnit" placeholder="例：個">
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-outline" id="cancelCustomItem">取消</button>
-      <button class="btn btn-success" id="confirmCustomItem">新增</button>
-    </div>
-  </div>
-</div>
+<datalist id="dl-name"></datalist><datalist id="dl-code"></datalist><datalist id="dl-type"></datalist>
+<datalist id="dl-owner"></datalist><datalist id="dl-itemname"></datalist>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
-// =================== STATE ===================
-let equipments = JSON.parse(localStorage.getItem('equipments_v6') || '[]');
-let activeItems = { oil: { label:'潤滑油', unit:'公升' } }; // default
-
-// =================== DOM REFS ===================
-const equipmentForm = document.getElementById('equipmentForm');
-const saveBtn = document.getElementById('saveBtn');
-const resetBtn = document.getElementById('resetBtn');
-const equipmentList = document.getElementById('equipmentList');
-const mobileCards = document.getElementById('mobileCards');
-const searchEquipment = document.getElementById('searchEquipment');
-const filterStatus = document.getElementById('filterStatus');
-const filterType = document.getElementById('filterType');
-const checkAll = document.getElementById('checkAll');
-
-// Chip presets
-const chipDefs = {
-  oil:    { label:'潤滑油',    unit:'公升' },
-  filter: { label:'濾網',      unit:'片'   },
-  pipe:   { label:'管線',      unit:'條'   },
-  belt:   { label:'皮帶',      unit:'條'   },
-  coolant:{ label:'冷卻液',    unit:'公升' },
-  grease: { label:'黃油/潤滑脂',unit:'公克'},
-  seal:   { label:'密封墊/油封',unit:'個'  },
-  spark:  { label:'火星塞',    unit:'個'   },
+/* ========== 工具函式 ========== */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ toast('⚠️ 無法儲存，瀏覽器可能限制了本機儲存'); } },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const pad = n => String(n).padStart(2, '0');
 
-// =================== CHIP LOGIC ===================
-document.getElementById('itemChips').addEventListener('click', function(e) {
-  const chip = e.target.closest('.chip');
-  if (!chip || chip.id === 'addCustomChip') return;
-  chip.classList.toggle('active');
-  const key = chip.dataset.key;
-  if (chip.classList.contains('active')) {
-    activeItems[key] = { label: chip.dataset.label, unit: chip.dataset.unit };
-  } else {
-    delete activeItems[key];
-  }
-  renderItemRows();
-});
+/* 日期一律用「本地時間」計算，避免台灣凌晨 0~8 點差一天 */
+const toStr = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const todayStr = () => toStr(new Date());
+const parse = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(parse(s));
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + Number(n)); return toStr(d); };
+const between = (a, b) => Math.round((parse(b) - parse(a)) / 86400000);
+const diff = s => between(todayStr(), s);
+const fmt = s => { if (!isDate(s)) return '—'; const d = parse(s); return d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()); };
+const WK = '日一二三四五六';
+const WIDE_Q = '(min-width:980px), (orientation:landscape) and (min-width:700px)';
+const isWide = () => matchMedia(WIDE_Q).matches;
 
-document.getElementById('addCustomChip').addEventListener('click', () => {
-  document.getElementById('customItemModal').classList.add('open');
-  document.getElementById('customItemName').focus();
-});
-document.getElementById('cancelCustomItem').addEventListener('click', () => {
-  document.getElementById('customItemModal').classList.remove('open');
-});
-document.getElementById('confirmCustomItem').addEventListener('click', () => {
-  const name = document.getElementById('customItemName').value.trim();
-  const unit = document.getElementById('customItemUnit').value.trim() || '個';
-  if (!name) return;
-  const key = 'custom_' + Date.now();
-  activeItems[key] = { label: name, unit: unit };
-  // Add a chip
-  const chipContainer = document.getElementById('itemChips');
-  const addBtn = document.getElementById('addCustomChip');
-  const newChip = document.createElement('div');
-  newChip.className = 'chip active';
-  newChip.dataset.key = key;
-  newChip.dataset.label = name;
-  newChip.dataset.unit = unit;
-  newChip.textContent = '🔧 ' + name;
-  chipContainer.insertBefore(newChip, addBtn);
-  renderItemRows();
-  document.getElementById('customItemModal').classList.remove('open');
-  document.getElementById('customItemName').value = '';
-  document.getElementById('customItemUnit').value = '';
-});
-
-function renderItemRows() {
-  const container = document.getElementById('maintItemsContainer');
-  container.innerHTML = '';
-  if (Object.keys(activeItems).length === 0) return;
-  const headerRow = document.createElement('div');
-  headerRow.style.cssText = 'display:grid;grid-template-columns:1fr 90px 70px 24px;gap:6px;margin-bottom:4px;';
-  headerRow.innerHTML = `<div style="font-size:0.75rem;color:var(--gray-600);font-weight:700">品項名稱</div><div style="font-size:0.75rem;color:var(--gray-600);font-weight:700">規格/型號</div><div style="font-size:0.75rem;color:var(--gray-600);font-weight:700">用量</div><div></div>`;
-  container.appendChild(headerRow);
-  for (const [key, def] of Object.entries(activeItems)) {
-    const row = document.createElement('div');
-    row.className = 'mitem-row';
-    row.dataset.key = key;
-    row.innerHTML = `
-      <div class="mitem-label">${def.label}</div>
-      <input type="text" class="item-spec" data-key="${key}" placeholder="型號/規格">
-      <input type="text" class="item-qty" data-key="${key}" placeholder="${def.unit}">
-      <button type="button" class="mitem-del" onclick="removeItem('${key}')">✕</button>
-    `;
-    container.appendChild(row);
-  }
-}
-
-window.removeItem = function(key) {
-  delete activeItems[key];
-  // deactivate chip
-  const chip = document.querySelector(`.chip[data-key="${key}"]`);
-  if (chip) chip.classList.remove('active');
-  renderItemRows();
-};
-
-function getItemValues() {
-  const items = {};
-  document.querySelectorAll('#maintItemsContainer .mitem-row').forEach(row => {
-    const key = row.dataset.key;
-    const spec = row.querySelector('.item-spec')?.value || '';
-    const qty = row.querySelector('.item-qty')?.value || '';
-    if (activeItems[key]) {
-      items[key] = { ...activeItems[key], spec, qty };
+/* ========== 「喀」聲與震動 ========== */
+let soundOn = store.get('mt_sound', true), actx = null, clickBuf = null;
+function tick(){
+  if (!soundOn) return;
+  try{
+    if (!actx){ const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; actx = new AC(); }
+    if (actx.state === 'suspended') actx.resume();
+    if (!clickBuf){
+      const len = Math.floor(actx.sampleRate * 0.016);
+      clickBuf = actx.createBuffer(1, len, actx.sampleRate);
+      const d = clickBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 5);
     }
-  });
-  return items;
+    const src = actx.createBufferSource(); src.buffer = clickBuf;
+    const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 1.4;
+    const g = actx.createGain(); g.gain.value = 0.28;
+    src.connect(bp); bp.connect(g); g.connect(actx.destination); src.start();
+  }catch(e){}
+  try{ if (navigator.vibrate) navigator.vibrate(6); }catch(e){}
 }
+document.addEventListener('click', e => {
+  if (e.target.closest('button, summary, .tab')) tick();
+}, true);
+document.addEventListener('change', e => { if (e.target.matches('select, input[type="date"]')) tick(); }, true);
 
-function populateItemRows(savedItems) {
-  // Reset chips
-  document.querySelectorAll('#itemChips .chip:not(.add-chip)').forEach(c => c.classList.remove('active'));
-  // Remove custom chips added previously
-  document.querySelectorAll('#itemChips .chip[data-key^="custom_"]').forEach(c => c.remove());
-  activeItems = {};
-
-  if (!savedItems) { renderItemRows(); return; }
-
-  const chipContainer = document.getElementById('itemChips');
-  const addBtn = document.getElementById('addCustomChip');
-
-  for (const [key, val] of Object.entries(savedItems)) {
-    activeItems[key] = { label: val.label, unit: val.unit };
-    const existingChip = document.querySelector(`.chip[data-key="${key}"]`);
-    if (existingChip) {
-      existingChip.classList.add('active');
-    } else {
-      // custom chip
-      const newChip = document.createElement('div');
-      newChip.className = 'chip active';
-      newChip.dataset.key = key;
-      newChip.dataset.label = val.label;
-      newChip.dataset.unit = val.unit;
-      newChip.textContent = '🔧 ' + val.label;
-      chipContainer.insertBefore(newChip, addBtn);
-    }
-  }
-  renderItemRows();
-
-  // Populate values after render
-  setTimeout(() => {
-    for (const [key, val] of Object.entries(savedItems)) {
-      const specEl = document.querySelector(`.item-spec[data-key="${key}"]`);
-      const qtyEl = document.querySelector(`.item-qty[data-key="${key}"]`);
-      if (specEl) specEl.value = val.spec || '';
-      if (qtyEl) qtyEl.value = val.qty || '';
-    }
-  }, 0);
-}
-
-// =================== FORM SUBMIT ===================
-equipmentForm.addEventListener('submit', function(e) {
-  e.preventDefault();
-  const id = document.getElementById('equipmentId').value || Date.now().toString();
-  const lastMaint = document.getElementById('lastMaintenance').value;
-  const cycle = parseInt(document.getElementById('maintenanceCycle').value);
-
-  const eq = {
-    id,
-    name: document.getElementById('equipmentName').value.trim(),
-    type: document.getElementById('equipmentType').value,
-    code: document.getElementById('equipmentCode').value.trim(),
-    maintItems: getItemValues(),
-    lastMaintenance: lastMaint,
-    maintenanceCycle: cycle,
-    reminderDays: parseInt(document.getElementById('reminderDays').value) || 14,
-    maintOwner: document.getElementById('maintOwner').value.trim(),
-    notes: document.getElementById('notes').value.trim(),
-    notifyEmails: document.getElementById('notifyEmails').value.trim(),
-    nextMaintenance: calcNextDate(lastMaint, cycle)
-  };
-
-  const idx = equipments.findIndex(x => x.id === id);
-  if (idx !== -1) equipments[idx] = eq;
-  else equipments.push(eq);
-
-  saveData();
-  resetFormFn();
-  renderAll();
-  showToast('✅ 設備已儲存');
-  scheduleNotifications();
-});
-
-resetBtn.addEventListener('click', resetFormFn);
-
-function resetFormFn() {
-  document.getElementById('equipmentId').value = '';
-  equipmentForm.reset();
-  document.getElementById('lastMaintenance').valueAsDate = new Date();
-  saveBtn.textContent = '💾 儲存設備';
-  // Reset chips to default oil only
-  populateItemRows({ oil: { label:'潤滑油', unit:'公升', spec:'', qty:'' } });
-}
-
-function editEquipment(id) {
-  const eq = equipments.find(x => x.id === id);
-  if (!eq) return;
-  document.getElementById('equipmentId').value = eq.id;
-  document.getElementById('equipmentName').value = eq.name;
-  document.getElementById('equipmentType').value = eq.type || '';
-  document.getElementById('equipmentCode').value = eq.code || '';
-  document.getElementById('lastMaintenance').value = eq.lastMaintenance;
-  document.getElementById('maintenanceCycle').value = eq.maintenanceCycle;
-  document.getElementById('reminderDays').value = eq.reminderDays;
-  document.getElementById('maintOwner').value = eq.maintOwner || '';
-  document.getElementById('notes').value = eq.notes || '';
-  document.getElementById('notifyEmails').value = eq.notifyEmails || '';
-  saveBtn.textContent = '🔄 更新設備';
-  populateItemRows(eq.maintItems || {});
-  document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
-}
-
-function deleteEquipment(id) {
-  if (!confirm('確定要刪除此設備？')) return;
-  equipments = equipments.filter(x => x.id !== id);
-  saveData();
-  renderAll();
-  showToast('🗑️ 設備已刪除');
-}
-
-function markDone(id) {
-  const eq = equipments.find(x => x.id === id);
-  if (!eq) return;
-  const today = new Date().toISOString().split('T')[0];
-  eq.lastMaintenance = today;
-  eq.nextMaintenance = calcNextDate(today, eq.maintenanceCycle);
-  saveData();
-  renderAll();
-  showToast('✅ 已標記完成保養');
-}
-
-window.editEquipment = editEquipment;
-window.deleteEquipment = deleteEquipment;
-window.markDone = markDone;
-window.toggleDetail = function(id) {
-  const el = document.getElementById('detail-' + id);
-  if (el) el.style.display = el.style.display === 'none' ? '' : 'none';
-};
-
-// =================== RENDER ===================
-function renderAll() {
-  let list = [...equipments];
-  const q = searchEquipment.value.toLowerCase();
-  if (q) list = list.filter(e => e.name.toLowerCase().includes(q) || (e.code||'').toLowerCase().includes(q));
-  const sf = filterStatus.value;
-  if (sf !== 'all') {
-    list = list.filter(e => {
-      const s = getStatus(daysLeft(e.nextMaintenance), e.reminderDays);
-      if (sf === 'alert') return s === 'alert';
-      if (sf === 'warning') return s === 'warning';
-      if (sf === 'normal') return s === 'normal';
-    });
-  }
-  const tf = filterType.value;
-  if (tf !== 'all') list = list.filter(e => e.type === tf);
-
-  list.sort((a,b) => daysLeft(a.nextMaintenance) - daysLeft(b.nextMaintenance));
-
-  // Summary
-  const all = equipments.length;
-  const alerts = equipments.filter(e => getStatus(daysLeft(e.nextMaintenance), e.reminderDays) === 'alert').length;
-  const warns = equipments.filter(e => getStatus(daysLeft(e.nextMaintenance), e.reminderDays) === 'warning').length;
-  document.getElementById('cntAll').textContent = all;
-  document.getElementById('cntAlert').textContent = alerts;
-  document.getElementById('cntWarn').textContent = warns;
-  document.getElementById('cntOk').textContent = all - alerts - warns;
-
-  // Type filter options
-  const types = [...new Set(equipments.map(e => e.type).filter(Boolean))];
-  const curType = filterType.value;
-  filterType.innerHTML = '<option value="all">所有類型</option>' + types.map(t => `<option value="${t}"${t===curType?' selected':''}>${t}</option>`).join('');
-
-  // Desktop table
-  equipmentList.innerHTML = '';
-  if (list.length === 0) {
-    equipmentList.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="icon">📭</div><p>沒有找到符合條件的設備</p></div></td></tr>`;
-  } else {
-    list.forEach(eq => {
-      const days = daysLeft(eq.nextMaintenance);
-      const status = getStatus(days, eq.reminderDays);
-      const { badgeClass, dotClass, statusText, daysClass, daysText } = statusInfo(status, days);
-      const itemSummary = Object.values(eq.maintItems || {}).map(i => i.label).join('、') || '—';
-
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><input type="checkbox" class="row-check" data-id="${eq.id}"></td>
-        <td>
-          <div style="font-weight:700">${eq.name}</div>
-          ${eq.code ? `<div style="font-size:0.75rem;color:var(--gray-600)">${eq.code}</div>` : ''}
-        </td>
-        <td>${eq.type || '—'}</td>
-        <td>
-          <div style="font-size:0.78rem;color:var(--gray-600);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${itemSummary}">${itemSummary}</div>
-          <button type="button" class="btn btn-outline btn-sm" style="margin-top:4px;padding:3px 6px;font-size:0.72rem" onclick="toggleDetail('${eq.id}')">詳細</button>
-        </td>
-        <td>${fmtDate(eq.lastMaintenance)}</td>
-        <td>${fmtDate(eq.nextMaintenance)}</td>
-        <td class="${daysClass}" style="font-weight:700">${daysText}</td>
-        <td><span class="badge-status ${badgeClass}"><span class="status-dot ${dotClass}"></span>${statusText}</span></td>
-        <td>
-          <div class="action-btns">
-            <button class="btn btn-sm btn-success" onclick="markDone('${eq.id}')">✔</button>
-            <button class="btn btn-sm btn-primary" onclick="editEquipment('${eq.id}')">✏️</button>
-            <button class="btn btn-sm btn-danger" onclick="deleteEquipment('${eq.id}')">🗑️</button>
-          </div>
-        </td>
-      `;
-      equipmentList.appendChild(tr);
-
-      // Detail row
-      const detailTr = document.createElement('tr');
-      detailTr.id = 'detail-' + eq.id;
-      detailTr.style.display = 'none';
-      detailTr.className = 'detail-row';
-      const items = eq.maintItems || {};
-      const cardsHtml = Object.values(items).map(it => `
-        <div class="detail-item-card">
-          <div class="item-name">${it.label}</div>
-          <div class="item-val">${it.qty ? it.qty + ' ' + it.unit : '—'}</div>
-          <div class="item-cycle">${it.spec || ''}</div>
-        </div>
-      `).join('');
-      detailTr.innerHTML = `<td colspan="9"><div class="detail-inner">
-        <h4>🔩 保養品項明細</h4>
-        <div class="detail-items-grid">${cardsHtml || '<p style="color:var(--gray-400);font-size:0.82rem">無品項資料</p>'}</div>
-        ${eq.notes ? `<p style="margin-top:8px;font-size:0.8rem;color:var(--gray-600)">📝 ${eq.notes}</p>` : ''}
-        ${eq.maintOwner ? `<p style="margin-top:4px;font-size:0.8rem;color:var(--gray-600)">👤 負責人：${eq.maintOwner}</p>` : ''}
-      </div></td>`;
-      equipmentList.appendChild(detailTr);
-    });
-  }
-
-  // Mobile cards
-  mobileCards.innerHTML = '';
-  if (list.length === 0) {
-    mobileCards.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>沒有找到符合條件的設備</p></div>`;
-  } else {
-    list.forEach(eq => {
-      const days = daysLeft(eq.nextMaintenance);
-      const status = getStatus(days, eq.reminderDays);
-      const { badgeClass, statusText, daysClass, daysText } = statusInfo(status, days);
-      const itemSummary = Object.values(eq.maintItems || {}).map(i => i.label).join('、') || '—';
-      const div = document.createElement('div');
-      div.className = `eq-card status-${status === 'normal' ? 'ok' : status === 'warning' ? 'warn' : 'alert'}`;
-      div.innerHTML = `
-        <div class="eq-card-header">
-          <div>
-            <div class="eq-card-name">${eq.name}${eq.code ? ' <small style="font-weight:400;color:var(--gray-600)">('+eq.code+')</small>' : ''}</div>
-            ${eq.type ? `<div style="font-size:0.78rem;color:var(--gray-600)">${eq.type}</div>` : ''}
-          </div>
-          <span class="badge-status ${badgeClass}">${statusText}</span>
-        </div>
-        <div class="eq-card-body">
-          <div>上次保養</div><span>${fmtDate(eq.lastMaintenance)}</span>
-          <div>下次保養</div><span>${fmtDate(eq.nextMaintenance)}</span>
-          <div>剩餘天數</div><span class="${daysClass}">${daysText}</span>
-          <div>保養品項</div><span style="font-size:0.78rem">${itemSummary}</span>
-          ${eq.maintOwner ? `<div>負責人</div><span>${eq.maintOwner}</span>` : ''}
-        </div>
-        <div class="eq-card-footer">
-          <button class="btn btn-sm btn-success" onclick="markDone('${eq.id}')">✔ 完成保養</button>
-          <button class="btn btn-sm btn-primary" onclick="editEquipment('${eq.id}')">✏️ 編輯</button>
-          <button class="btn btn-sm btn-danger" onclick="deleteEquipment('${eq.id}')">🗑️</button>
-        </div>
-      `;
-      mobileCards.appendChild(div);
-    });
-  }
-}
-
-// =================== CHECK ALL ===================
-checkAll.addEventListener('change', function() {
-  document.querySelectorAll('.row-check').forEach(c => c.checked = this.checked);
-});
-
-// =================== HELPERS ===================
-function calcNextDate(lastDate, days) {
-  const d = new Date(lastDate);
-  d.setDate(d.getDate() + days);
-  return d.toISOString().split('T')[0];
-}
-function daysLeft(target) {
-  const today = new Date(); today.setHours(0,0,0,0);
-  const t = new Date(target); t.setHours(0,0,0,0);
-  return Math.ceil((t - today) / 86400000);
-}
-function getStatus(days, reminder) {
-  if (days <= 0) return 'alert';
-  if (days <= reminder) return 'warning';
-  return 'normal';
-}
-function statusInfo(status, days) {
-  if (status === 'alert') return {
-    badgeClass: 'badge-alert-bg', dotClass: 'dot-alert',
-    statusText: '逾期', daysClass: 'days-alert',
-    daysText: `逾期 ${Math.abs(days)} 天`
-  };
-  if (status === 'warning') return {
-    badgeClass: 'badge-warn-bg', dotClass: 'dot-warn',
-    statusText: '即將到期', daysClass: 'days-warn',
-    daysText: `剩 ${days} 天`
-  };
-  return {
-    badgeClass: 'badge-ok-bg', dotClass: 'dot-ok',
-    statusText: '正常', daysClass: 'days-ok',
-    daysText: `剩 ${days} 天`
-  };
-}
-function fmtDate(str) {
-  if (!str) return '—';
-  return new Date(str).toLocaleDateString('zh-TW');
-}
-function saveData() { localStorage.setItem('equipments_v6', JSON.stringify(equipments)); }
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
-}
-
-// =================== FILTERS ===================
-searchEquipment.addEventListener('input', renderAll);
-filterStatus.addEventListener('change', renderAll);
-filterType.addEventListener('change', renderAll);
-
-// =================== TOOLBAR ===================
-document.getElementById('printBtn').addEventListener('click', () => window.print());
-document.getElementById('exportBtn').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(equipments, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `設備保養_${new Date().toISOString().split('T')[0]}.json`;
-  a.click();
-});
-document.getElementById('importBtn').addEventListener('click', () => {
-  const inp = document.createElement('input');
-  inp.type = 'file'; inp.accept = '.json';
-  inp.onchange = e => {
-    const reader = new FileReader();
-    reader.onload = ev => {
-      try {
-        const data = JSON.parse(ev.target.result);
-        if (Array.isArray(data)) {
-          if (confirm('取代現有資料？（取消=合併）')) {
-            equipments = data;
-          } else {
-            const ids = equipments.map(x => x.id);
-            data.forEach(x => { if (!ids.includes(x.id)) equipments.push(x); });
-          }
-          saveData(); renderAll();
-          showToast('📥 匯入成功');
-        }
-      } catch(err) { alert('匯入失敗: ' + err.message); }
+/* ========== 資料 ========== */
+const KEY = 'mt_equipments_v7';
+function normalize(arr){
+  if (!Array.isArray(arr)) return [];
+  return arr.map(o => {
+    if (!o || typeof o !== 'object') return null;
+    const items = Array.isArray(o.items)
+      ? o.items.map(i => ({ name: String(i?.name || '').trim(), spec: String(i?.spec || ''), qty: String(i?.qty || ''), unit: String(i?.unit || ''), cycle: parseInt(i?.cycle) > 0 ? String(parseInt(i.cycle)) : '' }))
+      : Object.values(o.maintItems || {}).map(i => ({ name: String(i?.label || '').trim(), spec: String(i?.spec || ''), qty: String(i?.qty || ''), unit: String(i?.unit || ''), cycle: '' }));
+    const last = isDate(o.last) ? o.last : isDate(o.lastMaintenance) ? o.lastMaintenance : todayStr();
+    const rm = parseInt(o.remind ?? o.reminderDays);
+    return {
+      id: String(o.id || uid()), name: String(o.name || '').trim(), code: String(o.code || ''), type: String(o.type || ''),
+      owner: String(o.owner || o.maintOwner || ''), last,
+      cycle: parseInt(o.cycle || o.maintenanceCycle) > 0 ? parseInt(o.cycle || o.maintenanceCycle) : 90,
+      remind: Number.isFinite(rm) && rm >= 0 ? rm : 14,
+      notes: String(o.notes || ''), items: items.filter(i => i.name),
+      log: Array.isArray(o.log) ? o.log.filter(isDate) : []
     };
-    reader.readAsText(e.target.files[0]);
+  }).filter(o => o && o.name);
+}
+let data = normalize(store.get(KEY, null) || []);
+if (!data.length && !store.get(KEY, null)) { data = normalize(store.get('equipments_v6', [])); if (data.length) store.set(KEY, data); }
+const persist = () => store.set(KEY, data);
+
+/* 記憶輸入（快速填入） */
+let hist = store.get('mt_hist', {}); if (!hist || typeof hist !== 'object') hist = {};
+function remember(k, v){ v = String(v ?? '').trim(); if (!v) return; const a = (hist[k] || []).filter(x => x !== v); a.unshift(v); hist[k] = a.slice(0, 15); }
+const recall = k => Array.isArray(hist[k]) ? hist[k] : [];
+const opts = arr => arr.map(v => `<option value="${esc(v)}">`).join('');
+
+/* 計算 */
+function calc(eq){
+  let next = addDays(eq.last, eq.cycle), src = '設備週期', srcCycle = eq.cycle;
+  (eq.items || []).forEach(it => {
+    const c = parseInt(it.cycle);
+    if (c > 0) { const n = addDays(eq.last, c); if (n < next) { next = n; src = it.name; srcCycle = c; } }
+  });
+  const days = diff(next);
+  const st = days < 0 ? 'over' : days <= eq.remind ? 'soon' : 'ok';
+  const span = Math.max(1, between(eq.last, next));
+  const pct = Math.min(100, Math.max(0, (span - days) / span * 100));
+  return { next, days, st, src, srcCycle, pct };
+}
+const dayText = (st, d) => st === 'over' ? `逾期 ${-d} 天` : d === 0 ? '今天到期' : `剩 ${d} 天`;
+const badgeText = (st, d) => st === 'over' ? '逾期' : st === 'soon' ? (d === 0 ? '今日到期' : '即將到期') : '正常';
+
+/* ========== 外觀 ========== */
+let theme = store.get('mt_theme', 'auto'), accent = store.get('mt_accent', 'blue'), ui = 'glass';
+const mq = matchMedia('(prefers-color-scheme: dark)');
+const ACCENTS = ['blue', 'indigo', 'purple', 'pink', 'orange', 'green', 'teal'];
+function applyTheme(){
+  const eff = theme === 'auto' ? (mq.matches ? 'dark' : 'light') : theme;
+  const h = document.documentElement;
+  h.dataset.theme = eff; h.dataset.accent = accent; h.dataset.ui = ui;
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).backgroundColor || (eff === 'dark' ? '#000' : '#fff');
+  $('#themeBtn').textContent = eff === 'dark' ? '☀️' : '🌙';
+  $('#soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  $('#soundSw').classList.toggle('on', soundOn); $('#soundSw').setAttribute('aria-checked', soundOn);
+  $$('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === theme));
+  $$('#swatches .sw').forEach(b => b.classList.toggle('on', b.dataset.a === accent));
+}
+$('#swatches').innerHTML = ACCENTS.map(a => `<button class="sw" data-a="${a}" style="background:var(--${a})" aria-label="主題色 ${a}"></button>`).join('');
+mq.addEventListener ? mq.addEventListener('change', applyTheme) : mq.addListener(applyTheme);
+$('#themeBtn').onclick = () => { theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; store.set('mt_theme', theme); applyTheme(); };
+$('#themeSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; theme = b.dataset.t; store.set('mt_theme', theme); applyTheme(); };
+$('#swatches').onclick = e => { const b = e.target.closest('.sw'); if (!b) return; accent = b.dataset.a; store.set('mt_accent', accent); applyTheme(); };
+const toggleSound = () => { soundOn = !soundOn; store.set('mt_sound', soundOn); applyTheme(); if (soundOn) tick(); toast(soundOn ? '🔊 已開啟操作音效' : '🔇 已關閉操作音效'); };
+$('#soundBtn').onclick = toggleSound; $('#soundSw').onclick = toggleSound;
+
+/* ========== 分頁（手機直式） ========== */
+function go(tab){
+  $$('.panel').forEach(p => p.classList.toggle('active', p.dataset.panel === tab));
+  $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === tab));
+  if (!isWide()) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$$('.tab').forEach(t => t.onclick = () => go(t.dataset.tab));
+
+/* ========== 表單 ========== */
+const PRESETS = [['液壓油','公升','#1a73e8'],['潤滑油','公升','#5e5ce6'],['油濾芯','個','#af52de'],['空氣濾網','片','#32ade6'],['黃油','公克','#f9ab00'],
+  ['冷卻水路','處','#00897b'],['加熱圈','個','#e53935'],['熱電偶','支','#fb8c00'],['油封','個','#d81b60'],['皮帶','條','#78909c'],['模具清潔','套','#43a047'],['螺桿料管','組','#8d6e63']];
+let editingId = null, formItems = [];
+const F = ['name', 'code', 'type', 'owner', 'last', 'cycle', 'remind', 'notes'];
+const fv = k => $('#f-' + k).value;
+
+function readForm(){
+  const r = {}; F.forEach(k => r[k] = fv(k).trim());
+  r.cycle = parseInt(r.cycle);
+  const rm = parseInt(r.remind); r.remind = Number.isFinite(rm) && rm >= 0 ? rm : 14;
+  return r;
+}
+function fillForm(o, items){
+  F.forEach(k => $('#f-' + k).value = o[k] ?? '');
+  syncDate('f-last'); closeCal('f-last');
+  formItems = (items || o.items || []).map(x => ({ name: x.name || '', spec: x.spec || '', qty: x.qty || '', unit: x.unit || '', cycle: x.cycle || '' }));
+  renderItems(); renderChips(); updatePreview();
+}
+function setEditing(id){
+  editingId = id;
+  $('#formTitle').textContent = id ? '編輯設備' : '新增設備';
+  $('#editFlag').hidden = !id;
+  $('#saveBtn').textContent = id ? '🔄 更新設備' : '💾 儲存設備';
+}
+function blankForm(){ setEditing(null); fillForm({ last: todayStr(), cycle: 90, remind: 14 }, []); }
+
+function renderChips(){
+  const have = new Set(formItems.map(i => i.name.trim()));
+  $('#presetChips').innerHTML = PRESETS.map(([n, u, c]) =>
+    `<button type="button" class="chip${have.has(n) ? ' on' : ''}" data-n="${esc(n)}" data-u="${esc(u)}" aria-pressed="${have.has(n)}"><i style="background:${c}"></i>${esc(n)}</button>`).join('');
+}
+function addItem(name, unit){
+  name = String(name || '').trim(); if (!name) { toast('請輸入品項名稱'); return; }
+  if (formItems.some(i => i.name.trim() === name)) { toast('「' + name + '」已在清單中'); return; }
+  const spec = recall('spec:' + name)[0] || '', qty = recall('qty:' + name)[0] || '', cyc = recall('cycle:' + name)[0] || '';
+  formItems.push({ name, spec, qty, unit: recall('unit:' + name)[0] || unit || '', cycle: cyc });
+  renderItems(); renderChips(); updatePreview(); saveDraft();
+  if (spec || qty || cyc) toast('⚡ 已帶入「' + name + '」上次的內容');
+}
+$('#presetChips').onclick = e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const n = c.dataset.n, i = formItems.findIndex(x => x.name.trim() === n);
+  if (i > -1) { formItems.splice(i, 1); renderItems(); renderChips(); updatePreview(); saveDraft(); }
+  else addItem(n, c.dataset.u);
+};
+$('#addCustom').onclick = () => { const n = $('#customName').value.trim(); if (!n) { toast('請輸入品項名稱'); return; } addItem(n, '個'); $('#customName').value = ''; };
+$('#customName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#addCustom').click(); } });
+
+function renderItems(){
+  const box = $('#items');
+  if (!formItems.length) { box.innerHTML = '<div class="empty-mini">點上方品項快速加入，或輸入自訂品項</div>'; return; }
+  box.innerHTML = formItems.map((it, i) => `
+    <div class="item">
+      <div class="item-top"><span class="dot"></span>
+        <input class="item-name" data-i="${i}" data-f="name" value="${esc(it.name)}" placeholder="品項名稱" aria-label="品項名稱">
+        <button type="button" class="del" data-del="${i}" aria-label="移除 ${esc(it.name)}">✕</button>
+      </div>
+      <div class="item-grid">
+        <label><span>規格／型號</span><input data-i="${i}" data-f="spec" value="${esc(it.spec)}" list="dl-spec-${i}" placeholder="例：VG46"></label>
+        <label><span>用量</span><input data-i="${i}" data-f="qty" value="${esc(it.qty)}" inputmode="decimal" list="dl-qty-${i}" placeholder="數量"></label>
+        <label><span>單位</span><input data-i="${i}" data-f="unit" value="${esc(it.unit)}" placeholder="單位"></label>
+        <label><span>品項週期(天)</span><input data-i="${i}" data-f="cycle" value="${esc(it.cycle)}" type="number" inputmode="numeric" min="1" placeholder="同設備"></label>
+      </div>
+      <datalist id="dl-spec-${i}">${opts(recall('spec:' + it.name))}</datalist>
+      <datalist id="dl-qty-${i}">${opts(recall('qty:' + it.name))}</datalist>
+    </div>`).join('');
+}
+$('#items').addEventListener('input', e => {
+  const t = e.target, i = t.dataset.i; if (i === undefined || !formItems[i]) return;
+  formItems[i][t.dataset.f] = t.value;
+  if (t.dataset.f === 'cycle') updatePreview();
+  if (t.dataset.f === 'name') { renderChips(); updatePreview(); }
+  saveDraft();
+});
+$('#items').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]'); if (!d) return;
+  formItems.splice(+d.dataset.del, 1); renderItems(); renderChips(); updatePreview(); saveDraft();
+});
+
+function updatePreview(){
+  const f = readForm();
+  if (!isDate(f.last) || !(f.cycle > 0)) { $('#pvNext').textContent = '—'; $('#pvFormula').textContent = '請填寫上次保養日與週期'; return; }
+  const c = calc({ ...f, items: formItems });
+  $('#pvNext').textContent = fmt(c.next) + '（週' + WK[parse(c.next).getDay()] + '）';
+  $('#pvFormula').textContent =
+    `${fmt(f.last)} ＋ ${c.srcCycle} 天 ＝ ${fmt(c.next)}\n剩餘：${fmt(c.next)} − 今天 ＝ ${c.days} 天 → ${badgeText(c.st, c.days)}` +
+    (c.src !== '設備週期' ? `\n依品項「${c.src}」的週期最早到期` : '');
+}
+$('#form').addEventListener('input', e => { if (e.target.id && e.target.id.startsWith('f-')) { updatePreview(); saveDraft(); } });
+$('#form').addEventListener('change', e => { if (e.target.id && e.target.id.startsWith('f-')) { updatePreview(); saveDraft(); } });
+$('#cyclePills').onclick = e => { const p = e.target.closest('[data-c]'); if (!p) return; $('#f-cycle').value = p.dataset.c; updatePreview(); saveDraft(); };
+
+/* Enter 跳下一格，避免誤送出 */
+$('#form').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.target.id === 'customName' || e.isComposing) return;
+  e.preventDefault();
+  const fields = $$('#form input:not([type="hidden"]), #form textarea').filter(x => x.offsetParent !== null && x.id !== 'customName');
+  const i = fields.indexOf(e.target);
+  if (i > -1 && fields[i + 1]) fields[i + 1].focus(); else e.target.blur();
+});
+
+/* 最近使用 */
+function renderRecent(){
+  $$('.recent').forEach(el => {
+    const k = el.dataset.k, vals = recall(k).slice(0, 6);
+    el.hidden = !vals.length;
+    el.innerHTML = vals.length ? `<span class="lbl">${k === 'type' ? '常用類型' : '常用負責人'}</span>` + vals.map(v => `<button type="button" class="pill ghost" data-v="${esc(v)}">${esc(v)}</button>`).join('') : '';
+  });
+  ['name', 'code', 'type', 'owner'].forEach(k => $('#dl-' + k).innerHTML = opts(recall(k)));
+  $('#dl-itemname').innerHTML = opts(recall('itemName'));
+}
+$$('.recent').forEach(el => el.onclick = e => {
+  const p = e.target.closest('[data-v]'); if (!p) return;
+  $('#f-' + el.dataset.k).value = p.dataset.v; saveDraft();
+});
+
+/* 草稿：沒按儲存也會記住 */
+let draftT;
+function saveDraft(){ clearTimeout(draftT); draftT = setTimeout(() => store.set('mt_draft', { f: Object.fromEntries(F.map(k => [k, fv(k)])), items: formItems, editingId }), 300); }
+const clearDraft = () => { clearTimeout(draftT); store.del('mt_draft'); };
+
+/* 快速填入 */
+function applyFrom(eq){
+  setEditing(null);
+  fillForm({ name: '', code: '', type: eq.type, owner: eq.owner, last: todayStr(), cycle: eq.cycle, remind: eq.remind, notes: eq.notes }, eq.items);
+  saveDraft(); toast('⚡ 已套用「' + eq.name + '」，請填設備名稱');
+  setTimeout(() => $('#f-name').focus({ preventScroll: false }), 50);
+}
+$('#applyLast').onclick = () => {
+  const id = store.get('mt_lastId', null), eq = data.find(x => x.id === id) || data[data.length - 1];
+  if (!eq) { toast('還沒有儲存過的設備'); return; }
+  applyFrom(eq);
+};
+$('#copyFrom').onchange = e => { const eq = data.find(x => x.id === e.target.value); if (eq) applyFrom(eq); e.target.value = ''; };
+
+/* 儲存 */
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = readForm();
+  if (!f.name) { toast('請輸入設備名稱'); $('#f-name').focus(); return; }
+  if (!isDate(f.last)) { toast('請選擇上次保養日'); openCal('f-last'); return; }
+  if (!(f.cycle > 0)) { toast('保養週期需大於 0 天'); $('#f-cycle').focus(); return; }
+  if (f.last > todayStr() && !confirm('上次保養日在未來（' + fmt(f.last) + '），確定要這樣儲存嗎？')) return;
+  const items = formItems.filter(x => String(x.name).trim()).map(x => ({
+    name: String(x.name).trim(), spec: String(x.spec || '').trim(), qty: String(x.qty || '').trim(),
+    unit: String(x.unit || '').trim(), cycle: parseInt(x.cycle) > 0 ? String(parseInt(x.cycle)) : ''
+  }));
+  const names = items.map(i => i.name); if (new Set(names).size !== names.length) { toast('⚠️ 品項名稱有重複，請修改'); return; }
+  const old = editingId ? data.find(x => x.id === editingId) : null;
+  const eq = { id: old ? old.id : uid(), ...f, items, log: old ? (old.log || []) : [] };
+  if (old) Object.assign(old, eq); else data.push(eq);
+  ['name', 'code', 'type', 'owner'].forEach(k => remember(k, f[k]));
+  items.forEach(it => { remember('itemName', it.name); remember('spec:' + it.name, it.spec); remember('qty:' + it.name, it.qty); remember('unit:' + it.name, it.unit); remember('cycle:' + it.name, it.cycle); });
+  store.set('mt_hist', hist); store.set('mt_lastId', eq.id);
+  persist(); clearDraft();
+  toast(old ? '✅ 已更新「' + eq.name + '」' : '✅ 已儲存「' + eq.name + '」');
+  blankForm(); renderRecent(); renderList();
+  if (!isWide()) go('list');
+});
+$('#resetBtn').onclick = () => { clearDraft(); blankForm(); toast('已清除表單'); };
+
+/* ========== 清單 ========== */
+let filter = 'all', q = '';
+const openRows = new Set();
+$$('.stat').forEach(s => s.onclick = () => { filter = s.dataset.f; $$('.stat').forEach(x => x.classList.toggle('on', x === s)); renderList(); });
+$('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); renderList(); });
+
+function itemDetail(eq){
+  if (!eq.items.length) return '<div class="sub">無品項資料</div>';
+  return '<div class="det-grid">' + eq.items.map(it => {
+    const c = parseInt(it.cycle) || eq.cycle, n = addDays(eq.last, c), d = diff(n);
+    return `<div class="det"><b>${esc(it.name)}</b>
+      <div>${esc(it.spec || '—')}${it.qty ? '｜' + esc(it.qty) + ' ' + esc(it.unit) : ''}</div>
+      <div>週期 ${c} 天 → ${fmt(n)}（${d < 0 ? '逾期 ' + (-d) : '剩 ' + d} 天）</div></div>`;
+  }).join('') + '</div>';
+}
+const logText = eq => eq.log.length ? `🕘 先前保養：${eq.log.slice(-3).reverse().map(fmt).join('、')}` : '';
+
+function renderList(){
+  const rows = data.map(eq => ({ eq, c: calc(eq) }));
+  const cnt = { over: 0, soon: 0, ok: 0 }; rows.forEach(r => cnt[r.c.st]++);
+  $('#n-all').textContent = rows.length; $('#n-over').textContent = cnt.over; $('#n-soon').textContent = cnt.soon; $('#n-ok').textContent = cnt.ok;
+  const need = cnt.over + cnt.soon, tb = $('#tabBadge');
+  tb.textContent = need > 99 ? '99+' : need; tb.style.display = need ? 'inline-flex' : 'none';
+  $('#banner').classList.toggle('show', cnt.over > 0);
+  $('#bannerTxt').textContent = `有 ${cnt.over} 台設備已逾期，請儘快安排保養`;
+
+  const list = rows.filter(r => filter === 'all' || r.c.st === filter)
+    .filter(r => !q || [r.eq.name, r.eq.code, r.eq.type, r.eq.owner, ...r.eq.items.map(i => i.name)].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => a.c.days - b.c.days || a.eq.name.localeCompare(b.eq.name, 'zh-Hant'));
+
+  const empty = `<div class="empty"><div class="e-ic">${data.length ? '🔎' : '🛠️'}</div>${data.length ? '沒有符合條件的設備' : (isWide() ? '還沒有設備，請在左側表單新增' : '還沒有設備，按下方「新增」開始建立')}</div>`;
+  const tags = eq => eq.items.length ? eq.items.slice(0, 3).map(i => `<span class="tag">${esc(i.name)}</span>`).join('') + (eq.items.length > 3 ? `<span class="tag">+${eq.items.length - 3}</span>` : '') : '<span class="sub">—</span>';
+  const acts = (id, nm) => `<div class="acts"><button class="a-btn a-done" data-act="done" data-id="${esc(id)}" aria-label="${esc(nm)} 完成保養">✓ 完成</button><button class="a-btn a-edit" data-act="edit" data-id="${esc(id)}">編輯</button><button class="a-btn a-del" data-act="del" data-id="${esc(id)}">刪除</button></div>`;
+
+  $('#tbody').innerHTML = list.length ? list.map(({ eq, c }) => `
+    <tr class="main st-${c.st}">
+      <td><div class="nm" data-act="toggle" data-id="${esc(eq.id)}" title="展開明細">${esc(eq.name)} <span class="sub">${openRows.has(eq.id) ? '▾' : '▸'}</span></div><div class="sub">${esc([eq.code, eq.type, eq.owner].filter(Boolean).join(' · ') || '—')}</div></td>
+      <td>${tags(eq)}</td>
+      <td>${fmt(eq.last)}</td>
+      <td>${eq.cycle} 天</td>
+      <td>${fmt(c.next)}${c.src !== '設備週期' ? `<div class="sub">依：${esc(c.src)}</div>` : ''}</td>
+      <td><div class="days">${dayText(c.st, c.days)}</div><div class="bar"><i style="width:${c.pct.toFixed(0)}%"></i></div></td>
+      <td><span class="badge">${badgeText(c.st, c.days)}</span></td>
+      <td>${acts(eq.id, eq.name)}</td>
+    </tr>
+    ${openRows.has(eq.id) ? `<tr class="detail"><td colspan="8">${itemDetail(eq)}${eq.notes ? `<div class="det-note">📝 ${esc(eq.notes)}</div>` : ''}${eq.log.length ? `<div class="det-note">${logText(eq)}</div>` : ''}</td></tr>` : ''}
+  `).join('') : `<tr><td colspan="8">${empty}</td></tr>`;
+
+  $('#cards').innerHTML = list.length ? list.map(({ eq, c }) => `
+    <div class="eq st-${c.st}">
+      <div class="eq-h">
+        <div><div class="eq-name">${esc(eq.name)}</div><div class="sub">${esc([eq.code, eq.type].filter(Boolean).join(' · ') || '—')}</div></div>
+        <div class="eq-big"><div class="days">${dayText(c.st, c.days)}</div><span class="badge" style="margin-top:4px">${badgeText(c.st, c.days)}</span></div>
+      </div>
+      <div class="bar" style="margin-top:10px"><i style="width:${c.pct.toFixed(0)}%"></i></div>
+      <dl class="eq-meta">
+        <dt>上次保養</dt><dd>${fmt(eq.last)}</dd>
+        <dt>下次保養</dt><dd>${fmt(c.next)}${c.src !== '設備週期' ? '（依 ' + esc(c.src) + '）' : ''}</dd>
+        <dt>週期</dt><dd>${eq.cycle} 天・提前 ${eq.remind} 天提醒</dd>
+        ${eq.owner ? `<dt>負責人</dt><dd>${esc(eq.owner)}</dd>` : ''}
+      </dl>
+      ${eq.items.length || eq.notes || eq.log.length ? `<details${openRows.has(eq.id) ? ' open' : ''} data-id="${esc(eq.id)}"><summary>保養品項（${eq.items.length}）</summary>${itemDetail(eq)}${eq.notes ? `<div class="det-note">📝 ${esc(eq.notes)}</div>` : ''}${eq.log.length ? `<div class="det-note">${logText(eq)}</div>` : ''}</details>` : ''}
+      ${acts(eq.id, eq.name)}
+    </div>`).join('') : empty;
+
+  $('#copyFrom').innerHTML = '<option value="">📋 複製自…</option>' + data.map(eq => `<option value="${esc(eq.id)}">${esc(eq.name)}</option>`).join('');
+  renderExamples();
+}
+/* 手機卡片展開狀態記住 */
+$('#cards').addEventListener('toggle', e => { const d = e.target; if (d.tagName !== 'DETAILS') return; d.open ? openRows.add(d.dataset.id) : openRows.delete(d.dataset.id); }, true);
+
+$('#listPanel').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const eq = data.find(x => x.id === b.dataset.id); if (!eq) return;
+  const act = b.dataset.act;
+  if (act === 'toggle') { openRows.has(eq.id) ? openRows.delete(eq.id) : openRows.add(eq.id); renderList(); }
+  if (act === 'edit') {
+    setEditing(eq.id); fillForm(eq); saveDraft(); go('form');
+    if (isWide()) { $('#formPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    toast('✏️ 正在編輯「' + eq.name + '」');
+  }
+  if (act === 'del') {
+    if (!confirm(`確定刪除「${eq.name}」？刪除後無法復原（建議先備份）。`)) return;
+    data = data.filter(x => x !== eq); openRows.delete(eq.id); persist();
+    if (editingId === eq.id) { clearDraft(); blankForm(); }
+    renderList(); toast('🗑️ 已刪除');
+  }
+  if (act === 'done') {
+    const t = todayStr();
+    if (eq.last === t) { toast('今天已經標記過完成了'); return; }
+    if (!confirm(`確認「${eq.name}」今天（${fmt(t)}）完成保養？\n下次保養日會重新計算。`)) return;
+    eq.log = [...(eq.log || []), eq.last].slice(-20); eq.last = t; persist();
+    if (editingId === eq.id) setDate('f-last', t);
+    renderList(); toast('✅ 已完成，下次保養：' + fmt(calc(eq).next));
+  }
+});
+
+/* ========== 公式範例 & 試算 ========== */
+function renderExamples(){
+  const t = todayStr(), n = addDays(t, 90);
+  $('#ex1').textContent = `例：${fmt(t)} ＋ 90 天 ＝ ${fmt(n)}`;
+  $('#ex2').textContent = `例：${fmt(n)} − ${fmt(t)} ＝ 90 天`;
+}
+function runCalc(){
+  const l = $('#c-last').value, c = parseInt($('#c-cycle').value), rr = parseInt($('#c-remind').value), r = Number.isFinite(rr) && rr >= 0 ? rr : 0;
+  if (!isDate(l) || !(c > 0)) { $('#calcOut').innerHTML = '<div style="grid-column:1/-1"><small>請輸入日期與週期</small></div>'; return; }
+  const x = calc({ last: l, cycle: c, remind: r, items: [] });
+  $('#calcOut').innerHTML = `<div><small>下次保養日</small><b>${fmt(x.next)}</b></div><div class="st-${x.st}"><small>剩餘天數</small><b class="days">${x.days} 天</b></div><div class="st-${x.st}"><small>狀態</small><span class="badge">${badgeText(x.st, x.days)}</span></div>`;
+}
+['c-last', 'c-cycle', 'c-remind'].forEach(id => { $('#' + id).addEventListener('input', runCalc); $('#' + id).addEventListener('change', runCalc); });
+
+/* ========== 匯出 / 匯入 ========== */
+function download(name, text, type){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+const stamp = () => todayStr().replace(/-/g, '');
+$('#expJson').onclick = () => {
+  if (!data.length) { toast('還沒有資料可以備份'); return; }
+  download(`設備保養備份_${stamp()}.json`, JSON.stringify(data, null, 2), 'application/json'); toast('📤 已下載備份檔');
+};
+$('#impJson').onclick = () => {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = () => {
+    const file = inp.files[0]; if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { toast('⚠️ 檔案太大（超過 5MB）'); return; }
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const arr = normalize(JSON.parse(rd.result));
+        if (!arr.length) { toast('⚠️ 檔案裡沒有可用的設備資料'); return; }
+        if (confirm(`讀到 ${arr.length} 台設備。\n按「確定」＝取代現有資料\n按「取消」＝合併（同 ID 不重複加入）`)) data = arr;
+        else { const ids = new Set(data.map(x => x.id)); arr.forEach(x => { if (!ids.has(x.id)) data.push(x); }); }
+        persist(); renderList(); toast('📥 還原完成');
+      } catch (err) { toast('⚠️ 檔案格式錯誤，無法匯入'); }
+    };
+    rd.readAsText(file);
   };
   inp.click();
-});
-document.getElementById('addToCalendarBtn').addEventListener('click', () => {
-  const selected = equipments.filter(eq => {
-    const c = document.querySelector(`.row-check[data-id="${eq.id}"]`);
-    return c && c.checked;
-  });
-  if (!selected.length) { showToast('⚠️ 請先勾選設備'); return; }
-  selected.forEach(eq => {
-    const s = eq.nextMaintenance.replace(/-/g,'');
-    const nd = new Date(eq.nextMaintenance); nd.setDate(nd.getDate()+1);
-    const e2 = nd.toISOString().split('T')[0].replace(/-/g,'');
-    const title = `設備保養：${eq.name}`;
-    const detail = `設備：${eq.name}\n保養品項：${Object.values(eq.maintItems||{}).map(i=>i.label).join('、')}`;
-    window.open(`https://www.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${s}/${e2}&details=${encodeURIComponent(detail)}`, '_blank');
-  });
-});
+};
+$('#expCsv').onclick = () => {
+  if (!data.length) { toast('還沒有資料可以匯出'); return; }
+  const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const head = ['設備名稱','設備編號','類型','負責人','保養品項','上次保養日','保養週期(天)','提前提醒(天)','下次保養日','剩餘天數','狀態','備註'];
+  const lines = data.map(eq => { const c = calc(eq); return [eq.name, eq.code, eq.type, eq.owner,
+    eq.items.map(i => i.name + (i.spec ? '(' + i.spec + ')' : '') + (i.qty ? ' ' + i.qty + i.unit : '') + (i.cycle ? ' 每' + i.cycle + '天' : '')).join('、'),
+    fmt(eq.last), eq.cycle, eq.remind, fmt(c.next), c.days, badgeText(c.st, c.days), eq.notes].map(cell).join(','); });
+  download(`設備保養清單_${stamp()}.csv`, '﻿' + [head.map(cell).join(','), ...lines].join('\r\n'), 'text/csv;charset=utf-8');
+  toast('📊 已匯出，可用 Excel 開啟');
+};
+$('#expIcs').onclick = () => {
+  if (!data.length) { toast('還沒有設備'); return; }
+  const tx = s => String(s || '').replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\r?\n/g, '\\n');
+  const now = new Date(), dt = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + '00Z';
+  const ev = data.map(eq => { const c = calc(eq), s = c.next.replace(/-/g, ''), e = addDays(c.next, 1).replace(/-/g, '');
+    return ['BEGIN:VEVENT', `UID:${eq.id}-${s}@maint`, `DTSTAMP:${dt}`, `DTSTART;VALUE=DATE:${s}`, `DTEND;VALUE=DATE:${e}`,
+      `SUMMARY:${tx('設備保養：' + eq.name)}`, `DESCRIPTION:${tx('品項：' + (eq.items.map(i => i.name).join('、') || '—') + (eq.owner ? '\n負責人：' + eq.owner : ''))}`,
+      'BEGIN:VALARM', `TRIGGER:-P${Math.max(0, eq.remind)}D`, 'ACTION:DISPLAY', `DESCRIPTION:${tx(eq.name + ' 即將保養')}`, 'END:VALARM', 'END:VEVENT'].join('\r\n'); });
+  download(`設備保養行事曆_${stamp()}.ics`, ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Maintenance//zh-TW', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n'), 'text/calendar');
+  toast('📆 已下載，可匯入 Outlook／Google／iPhone 行事曆');
+};
+$('#printBtn').onclick = () => window.print();
 
-// =================== NOTIFICATIONS ===================
-function scheduleNotifications() {
-  equipments.forEach(eq => {
-    const days = daysLeft(eq.nextMaintenance);
-    if (days <= eq.reminderDays) {
-      if ('Notification' in window && Notification.permission === 'granted') {
-        const msg = days <= 0 ? `${eq.name} 已逾期 ${Math.abs(days)} 天！` : `${eq.name} 將於 ${days} 天後需保養`;
-        new Notification('設備保養提醒', { body: msg });
-      } else if ('Notification' in window && Notification.permission !== 'denied') {
-        Notification.requestPermission();
-      }
-    }
-  });
+/* ========== 提示訊息 ========== */
+let toastT;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
+
+
+
+/* ========== 小日曆 ========== */
+const calState = {};
+const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
+function syncDate(id){
+  const v = $('#' + id).value, b = $(`.date-btn[data-for="${id}"]`); if (!b) return;
+  b.querySelector('.dv').innerHTML = isDate(v) ? fmt(v) + '<span class="wk">（週' + WK[parse(v).getDay()] + '）</span>' : '請選擇日期';
+  b.classList.toggle('empty', !isDate(v));
 }
-
-// =================== TYPE COMBOBOX ===================
-(function() {
-  const typeInput = document.getElementById('equipmentType');
-  const typeDropdown = document.getElementById('typeDropdown');
-  let dropdownOpen = false;
-
-  // Reposition dropdown below the input element itself
-  function positionDropdown() {
-    const inputRect = typeInput.getBoundingClientRect();
-    const parentRect = typeInput.closest('.form-group').getBoundingClientRect();
-    typeDropdown.style.top = (inputRect.bottom - parentRect.top) + 'px';
-    typeDropdown.style.left = '0';
-    typeDropdown.style.right = '0';
+function setDate(id, v){
+  $('#' + id).value = v; syncDate(id);
+  if (id === 'f-last') { updatePreview(); saveDraft(); } else runCalc();
+}
+function renderCal(id){
+  const box = $(`.cal[data-for="${id}"]`), st = calState[id], sel = $('#' + id).value, t = todayStr();
+  const first = new Date(st.y, st.m, 1), rows = Math.ceil((first.getDay() + daysIn(st.y, st.m)) / 7);
+  let cells = '';
+  for (let i = 0; i < rows * 7; i++){
+    const d = new Date(st.y, st.m, 1 - first.getDay() + i), s = toStr(d), w = d.getDay();
+    const cls = ['cd', d.getMonth() !== st.m ? 'out' : '', w === 0 ? 'sun' : w === 6 ? 'sat' : '', s > t ? 'future' : '', s === t ? 'today' : '', s === sel ? 'sel' : ''].join(' ');
+    cells += `<button type="button" class="${cls}" data-d="${s}" aria-label="${fmt(s)}">${d.getDate()}</button>`;
   }
-
-  function getKnownTypes() {
-    return [...new Set(equipments.map(e => e.type).filter(Boolean))];
+  box.innerHTML = `
+    <div class="cal-h">
+      <button type="button" data-nav="-12" aria-label="上一年">«</button><button type="button" data-nav="-1" aria-label="上個月">‹</button>
+      <b>${st.y} 年 ${st.m + 1} 月</b>
+      <button type="button" data-nav="1" aria-label="下個月">›</button><button type="button" data-nav="12" aria-label="下一年">»</button>
+    </div>
+    <div class="cal-w">${[...WK].map(x => `<span>${x}</span>`).join('')}</div>
+    <div class="cal-g">${cells}</div>
+    <div class="cal-q">
+      <button type="button" class="pill" data-q="0">今天</button><button type="button" class="pill" data-q="1">昨天</button>
+      <button type="button" class="pill" data-q="2">前天</button><button type="button" class="pill" data-q="7">1 週前</button>
+      <button type="button" class="pill" data-q="m1">1 個月前</button>
+    </div>`;
+}
+function openCal(id){
+  $$('.cal').forEach(c => { if (c.dataset.for !== id) closeCal(c.dataset.for); });
+  const v = $('#' + id).value, d = isDate(v) ? parse(v) : new Date();
+  calState[id] = { y: d.getFullYear(), m: d.getMonth() };
+  renderCal(id); $(`.cal[data-for="${id}"]`).hidden = false;
+  const b = $(`.date-btn[data-for="${id}"]`); b.classList.add('open'); b.setAttribute('aria-expanded', 'true');
+}
+function closeCal(id){
+  const c = $(`.cal[data-for="${id}"]`), b = $(`.date-btn[data-for="${id}"]`); if (!c) return;
+  c.hidden = true; b.classList.remove('open'); b.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', e => {
+  const db = e.target.closest('.date-btn');
+  if (db) { $(`.cal[data-for="${db.dataset.for}"]`).hidden ? openCal(db.dataset.for) : closeCal(db.dataset.for); return; }
+  const cal = e.target.closest('.cal'); if (!cal) return;
+  const id = cal.dataset.for, st = calState[id];
+  const nav = e.target.closest('[data-nav]');
+  if (nav) { const d = new Date(st.y, st.m + Number(nav.dataset.nav), 1); st.y = d.getFullYear(); st.m = d.getMonth(); renderCal(id); return; }
+  const day = e.target.closest('[data-d]');
+  if (day) { setDate(id, day.dataset.d); closeCal(id); return; }
+  const q = e.target.closest('[data-q]');
+  if (q) {
+    let v;
+    if (q.dataset.q === 'm1') { const n = new Date(), dd = n.getDate(); const d = new Date(n.getFullYear(), n.getMonth() - 1, 1); d.setDate(Math.min(dd, daysIn(d.getFullYear(), d.getMonth()))); v = toStr(d); }
+    else v = addDays(todayStr(), -Number(q.dataset.q));
+    setDate(id, v); closeCal(id); toast('📅 ' + fmt(v));
   }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $$('.cal').forEach(c => closeCal(c.dataset.for)); });
 
-  function buildDropdown(query) {
-    const types = getKnownTypes();
-    const q = (query || '').trim().toLowerCase();
-    const filtered = q ? types.filter(t => t.toLowerCase().includes(q)) : types;
-    typeDropdown.innerHTML = '';
+/* ========== 可收合區塊：預設隱藏，記住開關狀態 ========== */
+const foldState = store.get('mt_fold', {});
+function syncFoldAll(){ const all = $$('.fold'); $('#foldAll').textContent = all.every(d => d.open) ? '全部收合' : '全部展開'; }
+$$('.fold').forEach(d => {
+  d.open = !!foldState[d.dataset.k];
+  d.addEventListener('toggle', () => { foldState[d.dataset.k] = d.open; store.set('mt_fold', foldState); syncFoldAll(); });
+});
+$('#foldAll').onclick = () => { const openAll = !$$('.fold').every(d => d.open); $$('.fold').forEach(d => d.open = openAll); };
+syncFoldAll();
 
-    // Matched existing types
-    filtered.forEach(t => {
-      const div = document.createElement('div');
-      div.className = 'type-option';
-      div.textContent = t;
-      div.addEventListener('mousedown', (e) => {
-        e.preventDefault();
-        typeInput.value = t;
-        closeDropdown();
-      });
-      typeDropdown.appendChild(div);
-    });
-
-    // "新增" option when typed value has no exact match
-    const trimmed = (query || '').trim();
-    if (trimmed && !types.some(t => t === trimmed)) {
-      const div = document.createElement('div');
-      div.className = 'type-option add-new';
-      div.textContent = '＋ 直接使用「' + trimmed + '」';
-      div.addEventListener('mousedown', (e) => {
-        e.preventDefault();
-        typeInput.value = trimmed;
-        closeDropdown();
-      });
-      typeDropdown.appendChild(div);
-    }
-
-    // Hint when nothing at all
-    if (typeDropdown.children.length === 0) {
-      const div = document.createElement('div');
-      div.className = 'type-option';
-      div.style.color = 'var(--gray-400)';
-      div.style.fontStyle = 'italic';
-      div.textContent = '直接輸入自訂類型名稱';
-      typeDropdown.appendChild(div);
-    }
-  }
-
-  function openDropdown() {
-    positionDropdown();
-    buildDropdown(typeInput.value);
-    typeDropdown.style.display = 'block';
-    dropdownOpen = true;
-  }
-
-  function closeDropdown() {
-    typeDropdown.style.display = 'none';
-    dropdownOpen = false;
-  }
-
-  typeInput.addEventListener('focus', () => openDropdown());
-  typeInput.addEventListener('input', () => {
-    buildDropdown(typeInput.value);
-    typeDropdown.style.display = 'block';
-  });
-  typeInput.addEventListener('blur', () => {
-    // Delay to allow mousedown on dropdown items to fire first
-    setTimeout(() => closeDropdown(), 200);
-  });
-  typeInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeDropdown();
-    if (e.key === 'Enter' && dropdownOpen) closeDropdown();
-  });
-
-  // Close on outside click
-  document.addEventListener('mousedown', (e) => {
-    if (!typeInput.contains(e.target) && !typeDropdown.contains(e.target)) {
-      closeDropdown();
-    }
-  });
-})();
-
-// =================== INIT ===================
-document.getElementById('lastMaintenance').valueAsDate = new Date();
-renderItemRows();
-renderAll();
-scheduleNotifications();
-setInterval(scheduleNotifications, 86400000);
+/* ========== 啟動 ========== */
+function setToday(){ const d = new Date(); $('#todayLbl').textContent = `今天 ${fmt(todayStr())}（週${WK[d.getDay()]}）`; }
+applyTheme(); setToday(); renderRecent();
+const draft = store.get('mt_draft', null);
+if (draft && draft.f && (draft.f.name || (draft.items || []).length)) {
+  fillForm(draft.f, draft.items || []);
+  setEditing(draft.editingId && data.some(x => x.id === draft.editingId) ? draft.editingId : null);
+  setTimeout(() => toast('📝 已還原上次未儲存的內容'), 400);
+} else blankForm();
+$('#c-last').value = todayStr(); syncDate('c-last'); runCalc();
+renderList();
+/* 旋轉螢幕 / 改變視窗時，重新整理空白提示文字 */
+matchMedia(WIDE_Q).addEventListener?.('change', renderList);
+/* 跨日自動更新 */
+let lastDay = todayStr();
+setInterval(() => { if (todayStr() !== lastDay) { lastDay = todayStr(); setToday(); renderList(); updatePreview(); runCalc(); } }, 60000);
 </script>
 </body>
 </html>
